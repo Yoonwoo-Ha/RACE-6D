@@ -92,6 +92,8 @@ At inference, the postprocessor maps these two objects back to the original BOP 
 
 ## 🧠 Pretrained Checkpoints
 
+For timed CSV generation, see the [BOP19 inference benchmark](#bop19-inference-benchmark).
+
 The following downloads contain the inference EMA weights only. Optimizer,
 LR-scheduler, scaler, and other training-resume states are intentionally
 excluded, reducing each file to approximately 147–148 MiB.
@@ -206,6 +208,67 @@ To also report BOP19 AR (VSD / MSSD / MSPD) after every epoch and with `--test-o
 config. It runs the official BOP toolkit and keeps the top-5 checkpoints by AR. See
 [src/solver/README.md](src/solver/README.md) for the paths it needs.
 
+#### BOP19 inference benchmark
+
+[tools/benchmark_bop.py](tools/benchmark_bop.py) runs one forward pass per target image at batch size 1
+and writes a [BOP19 localization CSV](https://bop.felk.cvut.cz/challenges/bop-challenge-2019/).
+The examples below use the released YCB-V RGB and **stage 2** RGB-D checkpoints from the table above.
+Use the corresponding YAML for each checkpoint, since activation functions, decoder output layers and
+depth normalization can differ even when the parameter shapes match.
+
+Run from the repository root after installation. Place the EMA files in `checkpoints/` and set
+`YCBV` to the original BOP dataset directory. CSV generation needs `test_targets_bop19.json` and
+`test/<scene>/scene_camera.json`, `rgb/<image>.png` (8-bit RGB) and, for RGB-D, `depth/<image>.png`
+(16-bit depth) under each scene. You can skip COCO conversion, mesh alignment and keypoint cache
+generation for this benchmark.
+
+```bash
+YCBV=/path/to/ycbv
+
+python tools/benchmark_bop.py \
+  -c configs/race6d/r50vd/race6d_r50vd_ycbv_rgb_bop.yml \
+  -r checkpoints/race6d_r50vd_ycbv_rgb_ema.pth \
+  --dataset-dir "$YCBV" --cuda-graph -o bop_results/race6drgb_ycbv-test.csv
+
+python tools/benchmark_bop.py \
+  -c configs/race6d/r50vd/race6d_r50vd_ycbv_rgbd_ft_bop.yml \
+  -r checkpoints/race6d_r50vd_ycbv_rgbd_ft_ema.pth \
+  --dataset-dir "$YCBV" --cuda-graph -o bop_results/race6drgbd_ycbv-test.csv
+```
+
+Omit `--cuda-graph` for eager PyTorch. When requested, graph capture must succeed or the run stops.
+Use `-d cuda:1` to select a GPU, `--split` for a different image directory, and `--overwrite` to
+replace an existing CSV. Use a separate output filename when comparing modes.
+
+**Timing.** The CSV records wall time in seconds for all poses in an image. Timing starts after
+reading camera metadata and decoding the PNGs. It includes camera tensor preparation, resizing,
+normalization, host-to-device transfers, graph input copies where applicable, the model,
+postprocessing, sorting and a blocking copy of the final pose results to CPU memory.
+It ends before CSV formatting and file writes. Model loading, synthetic warm-up (100 frames by
+default), graph capture and graph warm-up are one-time setup costs. All target frames contribute
+to the mean, median and P95. FPS is the reciprocal of mean latency in seconds.
+
+**Local YCB-V results.** One run per checkpoint on all 900 target images, 640 × 480, RTX 5090,
+PyTorch 2.7.0, torchvision 0.22.0, CUDA 12.8, CUDA Graphs and FP32 tensors with TF32 enabled.
+These measurements depend on the hardware and runtime environment.
+
+| Input | BOP19 AR | Mean latency (ms) | P95 (ms) |
+|---|---:|---:|---:|
+| RGB | 0.782 | 4.11 | 4.24 |
+| RGB-D (stage 2) | 0.836 | 4.37 | 4.47 |
+
+For AR, evaluate the CSV separately with the [BOP Toolkit](https://github.com/thodan/bop_toolkit).
+Use the original BOP evaluation meshes and ground truth. With the toolkit and C++ renderer installed,
+set `TOOLKIT` and `RENDERER_BUILD` to their absolute paths and run the following from the RACE-6D root.
+
+```bash
+export BOP_PATH="$(dirname "$YCBV")"
+export PYTHONPATH="$TOOLKIT:$RENDERER_BUILD${PYTHONPATH:+:$PYTHONPATH}"
+python "$TOOLKIT/scripts/eval_bop19_pose.py" --renderer_type=cpp \
+  --results_path="$PWD/bop_results" --eval_path="$PWD/bop_eval_results" \
+  --result_filenames=race6drgb_ycbv-test.csv,race6drgbd_ycbv-test.csv
+```
+
 ### 3. Pose options
 
 | Key | Where | Values |
@@ -297,6 +360,7 @@ race6d_r50vd_lmo_rgb.yml
 ├── tools/
 │   ├── train.py                      # Main entry point
 │   ├── export_onnx.py                # ONNX export
+│   ├── benchmark_bop.py              # BOP19 CSV and batch-one latency
 │   └── run_profile.py                # Profiling
 └── output/                           # Checkpoints, logs, TensorBoard summaries
 ```
