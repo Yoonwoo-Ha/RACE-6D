@@ -50,10 +50,10 @@ in the checksum list. Use `-t` for fine-tuning and a full training checkpoint fo
 | T-LESS | RGB | 0.680 | 10.762 | 10.941 | 92.9 | 1000 | 30 | [YAML](configs/race6d/r50vd/race6d_r50vd_tless_rgb.yml) | [Download](https://drive.google.com/open?id=1QNF0Q6DY6V5-MbIUoWgHU-TOqOmXsgCv) |
 | T-LESS | RGB-D | 0.755 | 10.846 | 11.023 | 92.2 | 1000 | 27 | [YAML](configs/race6d/r50vd/race6d_r50vd_tless_rgbd.yml) | [Download](https://drive.google.com/open?id=1BBXt4qXtCHyCUPipGpfavu6_Xy7a7LIS) |
 | TUD-L | RGB | 0.802 | 8.413 | 8.441 | 118.9 | 600 | 34 | [YAML](configs/race6d/r50vd/race6d_r50vd_tudl_rgb.yml) | [Download](https://drive.google.com/open?id=1i2vBKWWseL9W5-8es0RdJLlapXHeXKqq) |
-| HB | RGB | [0.682](https://bop.felk.cvut.cz/sub_info/36204/) | 8.400 | 8.424 | 119.0 | 300 | 40 | [YAML](configs/race6d/r50vd/race6d_r50vd_hb_rgb.yml) | [Download](https://drive.google.com/open?id=1tdstbkLSvi8QiHSVgYqqci4i59CxHcqk) |
+| HB | RGB | 0.682 | 8.400 | 8.424 | 119.0 | 300 | 40 | [YAML](configs/race6d/r50vd/race6d_r50vd_hb_rgb.yml) | [Download](https://drive.google.com/open?id=1tdstbkLSvi8QiHSVgYqqci4i59CxHcqk) |
 | IC-BIN | RGB | 0.597 | 8.386 | 8.416 | 119.3 | 150 | 29 | [YAML](configs/race6d/r50vd/race6d_r50vd_icbin_rgb.yml) | [Download](https://drive.google.com/open?id=1iOo6LbSpFtaZQVk_A63OU2LAUxEXk_yy) |
 
-AR is from local BOP19 evaluation except for HB, which uses a previous server score.
+AR is evaluated locally using the BOP19 protocol, except for HB, which uses the score from a [previous BOP submission](https://bop.felk.cvut.cz/sub_info/36204/).
 The [LM-O leaderboard result](https://bop.felk.cvut.cz/sub_info/43172/) used a separate epoch-58 checkpoint
 (0.683 AR, 8.346 ms locally). ITODD weights are pending server evaluation.
 
