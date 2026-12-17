@@ -59,6 +59,8 @@ class RACE6DPostProcessor(nn.Module):
         self.num_classes = int(num_classes)
         self.remap_mscoco_category = remap_mscoco_category
         self.deploy_mode = False
+        # Deploy mode: skip the logits/keypoints gathers it does not return and the duplicated label division
+        self.prune_deploy_outputs = True
         self.vis_enc = vis_enc
         self.rot_repr = check_rot_repr(rot_repr)
 
@@ -112,18 +114,23 @@ class RACE6DPostProcessor(nn.Module):
         (rx, ry, log_tz) and the rotation as regressed (allocentric for rot_repr='allo') are returned."""
         logits = outputs['pred_logits']
         boxes = outputs['pred_boxes']  # [B, N, 4] cxcywh normalized
+        prune = self.deploy_mode and self.prune_deploy_outputs
+        final_logits = None
 
         # Top-K selection
         if self.use_focal_loss:
             scores = F.sigmoid(logits)
             scores_flat = scores.flatten(1)
             topk_scores, topk_flat_indices = torch.topk(scores_flat, self.num_top_queries, dim=-1)
-            labels = mod(topk_flat_indices, self.num_classes)
-            query_indices = topk_flat_indices // self.num_classes
-
-            final_logits = logits.gather(
-                dim=1, index=query_indices.unsqueeze(-1).expand(-1, -1, logits.shape[-1])
-            )
+            if prune:
+                query_indices = topk_flat_indices // self.num_classes
+                labels = topk_flat_indices - query_indices * self.num_classes
+            else:
+                labels = mod(topk_flat_indices, self.num_classes)
+                query_indices = topk_flat_indices // self.num_classes
+                final_logits = logits.gather(
+                    dim=1, index=query_indices.unsqueeze(-1).expand(-1, -1, logits.shape[-1])
+                )
             final_boxes = boxes.gather(
                 dim=1, index=query_indices.unsqueeze(-1).expand(-1, -1, boxes.shape[-1])
             )
@@ -135,9 +142,10 @@ class RACE6DPostProcessor(nn.Module):
             )
             labels = torch.gather(labels, dim=1, index=query_indices)
 
-            final_logits = logits.gather(
-                dim=1, index=query_indices.unsqueeze(-1).expand(-1, -1, logits.shape[-1])
-            )
+            if not prune:
+                final_logits = logits.gather(
+                    dim=1, index=query_indices.unsqueeze(-1).expand(-1, -1, logits.shape[-1])
+                )
             final_boxes = boxes.gather(
                 dim=1, index=query_indices.unsqueeze(-1).expand(-1, -1, boxes.shape[-1])
             )
@@ -173,7 +181,7 @@ class RACE6DPostProcessor(nn.Module):
                     translations = translations - (rot_matrices.to(translations.dtype) @ p.unsqueeze(-1)).squeeze(-1)
 
         # Gather keypoints if available
-        has_keypoints = 'pred_keypoints' in outputs
+        has_keypoints = 'pred_keypoints' in outputs and not prune
         if has_keypoints:
             kpt_dim = outputs['pred_keypoints'].shape[-1]
             keypoints = outputs['pred_keypoints'].gather(

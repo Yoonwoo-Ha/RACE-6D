@@ -319,6 +319,8 @@ class TransformerDecoder(nn.Module):
         project = depth_ratio_weighting_focus_center(reg_max, r_min, r_max, sharp, r_min.device)  # [reg_max+1, 1]
         self.register_buffer('project_buf', project.view(-1,1))  # [reg_max+1,1]
         self.reg_scale = reg_scale
+        # Eval without intermediate outputs: skip score heads before eval_idx and the encoder outputs nobody reads
+        self.prune_eval_outputs = True
     
     def dec_combine_rotation(self, rotation, rotation_ref):
         with torch.amp.autocast('cuda', enabled=False):
@@ -359,7 +361,8 @@ class TransformerDecoder(nn.Module):
         output = target
         bs, num_q, _ = target.shape
         output_detach = pred_depth_undetach = 0
-        
+        prune = self.prune_eval_outputs and not (self.training or return_intermediate)
+
         for i, layer in enumerate(self.layers):
             ref_points_input = ref_points_detach.unsqueeze(2) # [B,N,1,4]
             query_pos_embed = query_pos_head(torch.concat([ref_points_detach, pred_depth_detach], dim=-1))  # [B,N,H]
@@ -377,7 +380,7 @@ class TransformerDecoder(nn.Module):
                 rot_embed = rot_head[i](rot_input)  # [B,N,6] float32
                 inter_ref_rot = self.dec_combine_rotation(rot_embed, ref_rot_detach) # [B,N,3,3]
 
-            scores = score_head[i](output)
+            scores = None if prune and i != self.eval_idx else score_head[i](output)
             pred_depth_dist = reg_head[i](output + output_detach) + pred_depth_undetach  # [B,N,reg_max+1]
             inter_ref_depth = distance2depth(pred_depth_initial, self.integral(pred_depth_dist, self.project_buf).reshape(bs, num_q, 1), self.reg_scale) # [B,N,1]
 
@@ -397,6 +400,9 @@ class TransformerDecoder(nn.Module):
                     dec_out_rots.append(self.dec_combine_rotation(rot_embed, ref_rot).flatten(-2))
 
             elif i == self.eval_idx:
+                if prune:
+                    return (scores[None], inter_ref_bbox[None], inter_ref_kpts[None], inter_ref_trans[None],
+                            inter_ref_rot.flatten(-2)[None])
                 dec_out_logits.append(scores)
                 dec_out_kpts.append(inter_ref_kpts)
                 dec_out_bboxes.append(inter_ref_bbox)
@@ -918,11 +924,13 @@ class RACE6DTransformer_DQE(nn.Module):
         output_memory = self.enc_output(memory)
         enc_outputs_logits = self.enc_score_head(output_memory)
 
+        # The encoder top-k logits and boxes only feed the vis_enc outputs
+        prune = self.decoder.prune_eval_outputs and not (self.training or self.vis_enc)
         enc_topk_memory, enc_topk_logits, enc_topk_anchors = self._select_topk(
-            output_memory, enc_outputs_logits, self.num_queries, anchors=anchors_bbox)
+            output_memory, enc_outputs_logits, self.num_queries, anchors=anchors_bbox, gather_logits=not prune)
 
         enc_topk_bbox_unact = self.enc_bbox_head(enc_topk_memory) + enc_topk_anchors
-        enc_topk_bboxes = torch.sigmoid(enc_topk_bbox_unact)
+        enc_topk_bboxes = None if prune else torch.sigmoid(enc_topk_bbox_unact)
         enc_topk_trans = self.enc_trans_head(enc_topk_memory)
         enc_topk_keypoints = self.enc_kpt_head(enc_topk_memory)
         with torch.amp.autocast('cuda', enabled=False):
@@ -950,11 +958,20 @@ class RACE6DTransformer_DQE(nn.Module):
         return (content, enc_topk_bbox_unact, enc_topk_keypoints, enc_topk_trans, enc_topk_rots,
                 enc_topk_bboxes_list, enc_topk_kpts_list, enc_topk_trans_list, enc_topk_rots_list, enc_topk_logits_list)
 
-    def _select_topk(self, memory, outputs_logits, topk, anchors=None):
+    def _select_topk(self, memory, outputs_logits, topk, anchors=None, gather_logits=True):
         if self.query_select_method == 'default':
             _, topk_ind = torch.topk(outputs_logits.max(-1).values, topk, dim=-1)
 
         B = memory.shape[0]
+
+        if not gather_logits:
+            # Two small gathers instead of concatenating the full memory (same values, no logits)
+            index = topk_ind.unsqueeze(-1)
+            topk_memory = memory.gather(dim=1, index=index.expand(-1, -1, memory.shape[-1]))
+            if anchors is None:
+                return topk_memory, None
+            anchors = anchors.expand(B, -1, -1)
+            return topk_memory, None, anchors.gather(dim=1, index=index.expand(-1, -1, anchors.shape[-1]))
 
         # Gather: memory + logits + anchors (bbox computed after topk)
         parts = [memory, outputs_logits]
