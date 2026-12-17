@@ -110,7 +110,7 @@ excluded, reducing each file to approximately 147–148 MiB.
 | HB | RGB | 0.682 | 40 | `race6d_r50vd_hb_rgb.yml` | [Download](https://drive.google.com/open?id=1tdstbkLSvi8QiHSVgYqqci4i59CxHcqk) |
 | IC-BIN | RGB | 0.597 | 29 | `race6d_r50vd_icbin_rgb.yml` | [Download](https://drive.google.com/open?id=1iOo6LbSpFtaZQVk_A63OU2LAUxEXk_yy) |
 
-\* Local evaluation with the BOP toolkit; not submitted to the BOP server.
+\* Local BOP Toolkit evaluation.
 
 Evaluate an EMA-only checkpoint with the matching config:
 
@@ -248,14 +248,39 @@ It ends before CSV formatting and file writes. Model loading, synthetic warm-up 
 default), graph capture and graph warm-up are one-time setup costs. All target frames contribute
 to the mean, median and P95. FPS is the reciprocal of mean latency in seconds.
 
-**Local YCB-V results.** One run per checkpoint on all 900 target images, 640 × 480, RTX 5090,
-PyTorch 2.7.0, torchvision 0.22.0, CUDA 12.8, CUDA Graphs and FP32 tensors with TF32 enabled.
-These measurements depend on the hardware and runtime environment.
+**Local benchmark results on RTX 3090.** We ran each released EMA checkpoint once on all
+BOP19 target images at batch size 1. The reference system used an RTX 3090 and a Core i9-12900K.
+The last column gives mean latency on an RTX 5090 with a Core i7-14700K for comparison.
+Both systems used PyTorch 2.7.0, torchvision 0.22.0, CUDA 12.8, CUDA Graphs and FP32 tensors
+with TF32 enabled. The model input was 640 × 480. Timing includes preprocessing and the final
+transfer of pose estimates to CPU memory.
 
-| Input | BOP19 AR | Mean latency (ms) | P95 (ms) |
-|---|---:|---:|---:|
-| RGB | 0.782 | 4.11 | 4.24 |
-| RGB-D (stage 2) | 0.836 | 4.37 | 4.47 |
+| Dataset | Input | Images | BOP19 AR | 3090 mean (ms) | 3090 P95 (ms) | 3090 FPS | 5090 mean (ms) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| YCB-V | RGB | 900 | 0.782 | 7.936 | 7.962 | 126.0 | 4.273 |
+| YCB-V | RGB-D (stage 2) | 900 | 0.836 | 8.543 | 8.574 | 117.1 | 4.330 |
+| YCB-V | RGB-D (stage 1) | 900 | 0.804 | 8.445 | 8.472 | 118.4 | 4.436 |
+| LM-O | RGB | 200 | 0.669 | 8.445 | 8.476 | 118.4 | 4.355 |
+| T-LESS | RGB | 1000 | 0.680 | 10.762 | 10.941 | 92.9 | 6.715 |
+| T-LESS | RGB-D | 1000 | 0.755 | 10.846 | 11.023 | 92.2 | 6.805 |
+| TUD-L | RGB | 600 | 0.802 | 8.413 | 8.441 | 118.9 | 4.295 |
+| HB | RGB | 300 | [0.682](https://bop.felk.cvut.cz/sub_info/36204/) | 8.400 | 8.424 | 119.0 | 4.484 |
+| IC-BIN | RGB | 150 | 0.597 | 8.386 | 8.416 | 119.3 | 4.463 |
+
+For T-LESS and HB, pass `--split test_primesense`. T-LESS timing includes resizing from 720 × 540.
+We evaluated the RTX 3090 CSVs locally with public BOP19 test annotations for every row except HB.
+For HB, the table pairs the [previous BOP server AR](https://bop.felk.cvut.cz/sub_info/36204/)
+with newly measured latency. HB and ITODD require server evaluation for test poses.
+
+**LM-O checkpoints.** The table uses the downloadable 50-epoch RGB checkpoint.
+The [LM-O RGB submission](https://bop.felk.cvut.cz/sub_info/43172/) used a different checkpoint
+(epoch 58, GELU/SiLU). A separate RTX 3090 run with that checkpoint reproduced 0.683 AR locally
+at 8.346 ms per image.
+
+**Depth input.** The released RGB-D networks for YCB-V and T-LESS take depth as a fourth input
+channel. The separate [LM-O depth refinement submission](https://bop.felk.cvut.cz/sub_info/43173/)
+uses an RGB network and applies depth only in postprocessing to refine translation.
+The benchmark commands above run without depth refinement.
 
 For AR, evaluate the CSV separately with the [BOP Toolkit](https://github.com/thodan/bop_toolkit).
 Use the original BOP evaluation meshes and ground truth. With the toolkit and C++ renderer installed,
