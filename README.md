@@ -39,21 +39,26 @@ in the checksum list. Use `-t` for fine-tuning and a full training checkpoint fo
 
 ### BOP19 inference benchmark
 
-**RTX 3090 · Core i9-12900K · 640 × 480 · batch 1 · FP32 with TF32 · CUDA Graphs**
+**RTX 3090 · Core i9-12900K · 640 × 480 input · batch 1**
 
-| Dataset | Input | AR | Mean (ms) | P95 (ms) | FPS | Images | Epochs | Config | EMA |
-|---|---|---:|---:|---:|---:|---:|---:|---|---|
-| LM-O | RGB | 0.669 | 8.445 | 8.476 | 118.4 | 200 | 50 | [YAML](configs/race6d/r50vd/race6d_r50vd_lmo_rgb.yml) | [Download](https://drive.google.com/open?id=1b-Tgju9JtF1Apj1IGzLhE98agMrFq5O3) |
-| YCB-V | RGB | 0.782 | 7.936 | 7.962 | 126.0 | 900 | 66 | [YAML](configs/race6d/r50vd/race6d_r50vd_ycbv_rgb_bop.yml) | [Download](https://drive.google.com/open?id=1Ai2ZAN7hF-_JfTUwIR35ibMPcgXTGyPA) |
-| YCB-V | RGB-D (stage 2) | 0.836 | 8.543 | 8.574 | 117.1 | 900 | 77 + 6 | [YAML](configs/race6d/r50vd/race6d_r50vd_ycbv_rgbd_ft_bop.yml) | [Download](https://drive.google.com/open?id=1CGzNoRn7g5arxQc5i7M0ywEA9y63PTGn) |
-| YCB-V | RGB-D (stage 1) | 0.804 | 8.445 | 8.472 | 118.4 | 900 | 77 | [YAML](configs/race6d/r50vd/race6d_r50vd_ycbv_rgbd_bop.yml) | [Download](https://drive.google.com/open?id=1MKS1zD6eNq0wH8nO6DJnOhF8LuvYD5Qm) |
-| T-LESS | RGB | 0.680 | 10.762 | 10.941 | 92.9 | 1000 | 30 | [YAML](configs/race6d/r50vd/race6d_r50vd_tless_rgb.yml) | [Download](https://drive.google.com/open?id=1QNF0Q6DY6V5-MbIUoWgHU-TOqOmXsgCv) |
-| T-LESS | RGB-D | 0.755 | 10.846 | 11.023 | 92.2 | 1000 | 27 | [YAML](configs/race6d/r50vd/race6d_r50vd_tless_rgbd.yml) | [Download](https://drive.google.com/open?id=1BBXt4qXtCHyCUPipGpfavu6_Xy7a7LIS) |
-| TUD-L | RGB | 0.802 | 8.413 | 8.441 | 118.9 | 600 | 34 | [YAML](configs/race6d/r50vd/race6d_r50vd_tudl_rgb.yml) | [Download](https://drive.google.com/open?id=1i2vBKWWseL9W5-8es0RdJLlapXHeXKqq) |
-| HB | RGB | 0.682 | 8.400 | 8.424 | 119.0 | 300 | 40 | [YAML](configs/race6d/r50vd/race6d_r50vd_hb_rgb.yml) | [Download](https://drive.google.com/open?id=1tdstbkLSvi8QiHSVgYqqci4i59CxHcqk) |
-| IC-BIN | RGB | 0.597 | 8.386 | 8.416 | 119.3 | 150 | 29 | [YAML](configs/race6d/r50vd/race6d_r50vd_icbin_rgb.yml) | [Download](https://drive.google.com/open?id=1iOo6LbSpFtaZQVk_A63OU2LAUxEXk_yy) |
+| Dataset | Input | PyTorch AR | PyTorch (ms) | TensorRT FP16 (ms) | Images | Epochs | Config | EMA |
+|---|---|---:|---:|---:|---:|---:|---|---|
+| LM-O | RGB | 0.669 | 8.445 | 2.128 | 200 | 50 | [YAML](configs/race6d/r50vd/race6d_r50vd_lmo_rgb.yml) | [Download](https://drive.google.com/open?id=1b-Tgju9JtF1Apj1IGzLhE98agMrFq5O3) |
+| YCB-V | RGB | 0.782 | 7.936 | 2.136 | 900 | 66 | [YAML](configs/race6d/r50vd/race6d_r50vd_ycbv_rgb_bop.yml) | [Download](https://drive.google.com/open?id=1Ai2ZAN7hF-_JfTUwIR35ibMPcgXTGyPA) |
+| YCB-V | RGB-D (stage 2) | 0.836 | 8.543 | 2.336 | 900 | 77 + 6 | [YAML](configs/race6d/r50vd/race6d_r50vd_ycbv_rgbd_ft_bop.yml) | [Download](https://drive.google.com/open?id=1CGzNoRn7g5arxQc5i7M0ywEA9y63PTGn) |
+| YCB-V | RGB-D (stage 1) | 0.804 | 8.445 | 2.384 | 900 | 77 | [YAML](configs/race6d/r50vd/race6d_r50vd_ycbv_rgbd_bop.yml) | [Download](https://drive.google.com/open?id=1MKS1zD6eNq0wH8nO6DJnOhF8LuvYD5Qm) |
+| T-LESS | RGB | 0.680 | 10.762 | 4.669 | 1000 | 30 | [YAML](configs/race6d/r50vd/race6d_r50vd_tless_rgb.yml) | [Download](https://drive.google.com/open?id=1QNF0Q6DY6V5-MbIUoWgHU-TOqOmXsgCv) |
+| T-LESS | RGB-D | 0.755 | 10.846 | 4.959 | 1000 | 27 | [YAML](configs/race6d/r50vd/race6d_r50vd_tless_rgbd.yml) | [Download](https://drive.google.com/open?id=1BBXt4qXtCHyCUPipGpfavu6_Xy7a7LIS) |
+| TUD-L | RGB | 0.802 | 8.413 | 2.151 | 600 | 34 | [YAML](configs/race6d/r50vd/race6d_r50vd_tudl_rgb.yml) | [Download](https://drive.google.com/open?id=1i2vBKWWseL9W5-8es0RdJLlapXHeXKqq) |
+| HB | RGB | 0.682 | 8.400 | 2.132 | 300 | 40 | [YAML](configs/race6d/r50vd/race6d_r50vd_hb_rgb.yml) | [Download](https://drive.google.com/open?id=1tdstbkLSvi8QiHSVgYqqci4i59CxHcqk) |
+| IC-BIN | RGB | 0.597 | 8.386 | 2.121 | 150 | 29 | [YAML](configs/race6d/r50vd/race6d_r50vd_icbin_rgb.yml) | [Download](https://drive.google.com/open?id=1iOo6LbSpFtaZQVk_A63OU2LAUxEXk_yy) |
 
-AR is evaluated locally using the BOP19 protocol, except for HB, which uses the score from a [previous BOP submission](https://bop.felk.cvut.cz/sub_info/36204/).
+Mean latency per image uses the original CUDA graph for PyTorch FP32 with TF32 and the expanded graph for TensorRT.
+Both backends now use the expanded graph with `--cuda-graph`.
+On locally scored test sets, AR differed by at most **0.13 percentage points**.
+See [TensorRT setup and per-model results](deploy/README.md).
+
+AR is from local BOP19 evaluation except for HB, which uses a [previous BOP submission](https://bop.felk.cvut.cz/sub_info/36204/).
 The [LM-O leaderboard result](https://bop.felk.cvut.cz/sub_info/43172/) used a separate epoch-58 checkpoint
 (0.683 AR, 8.346 ms locally). ITODD weights are pending server evaluation.
 
@@ -61,7 +66,7 @@ The [LM-O leaderboard result](https://bop.felk.cvut.cz/sub_info/43172/) used a s
 It excludes image decoding, setup, 100 synthetic warm-up frames, graph warm-up and CSV writing.
 Each target image runs once. CSV times are in seconds.
 
-Use the original [BOP test split and targets](https://bop.felk.cvut.cz/datasets/). CSV generation needs
+Use the original [BOP test split and targets](https://bop.felk.cvut.cz/datasets/). Standard inference needs
 no training data or meshes. For HB and T-LESS, add `--split test_primesense`.
 
 ```bash
@@ -72,7 +77,7 @@ python tools/benchmark_bop.py \
   --dataset-dir "$YCBV" --cuda-graph -o bop_results/race6drgb_ycbv-test.csv
 ```
 
-[Optional depth refinement](d_refine/README.md) uses measured depth to adjust RGB pose estimates without retraining.
+Add `--trt-cache engines/` for [TensorRT FP16](deploy/README.md) or `--depth-refine` for [optional RGB pose refinement](d_refine/README.md).
 
 <details>
 <summary>RGB-D inference and local BOP19 scoring</summary>

@@ -1,4 +1,4 @@
-"""CPU checks for the BOP19 benchmark. No checkpoint or external dataset required."""
+"""Checks for the BOP19 benchmark. No checkpoint or external dataset required."""
 
 import io
 import json
@@ -16,14 +16,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from benchmark_bop import Preprocess, benchmark, targets
 
 
-def make_preprocessor(depth_norm="clip_zmax"):
+def make_preprocessor(depth_norm="clip_zmax", device="cpu"):
     settings = {
         "RACE6D": {"backbone": "PResNet_depth"},
         "PResNet_depth": {"in_chans": 4},
         "eval_spatial_size": [2, 2],
         "val_dataloader": {"dataset": {"depth_norm": depth_norm}},
     }
-    return Preprocess(settings, torch.device("cpu"))
+    return Preprocess(settings, torch.device(device))
 
 
 class TestBenchmark(unittest.TestCase):
@@ -59,7 +59,7 @@ class TestBenchmark(unittest.TestCase):
                 return labels, None, scores, rotations, translations
 
             stream = io.StringIO()
-            args = SimpleNamespace(dataset_dir=root, split="test")
+            args = SimpleNamespace(dataset_dir=root, split="test", cuda_graph=False)
             ms = benchmark(args, targets(root), make_preprocessor(), predict, stream)
             self.assertEqual(calls, [[[4, 2]]])
             first, second = [line.split(",") for line in stream.getvalue().splitlines()]
@@ -70,3 +70,38 @@ class TestBenchmark(unittest.TestCase):
             self.assertEqual(first[6], f"{ms[0] / 1000:.6f}")
             with self.assertRaisesRegex(ValueError, "scene_camera.json.*cam_K.*image 2"):
                 benchmark(args, [(48, 2)], make_preprocessor(), predict, stream)
+
+
+class TestGraphPipeline(unittest.TestCase):
+    def test_rotation_basis(self):
+        from deploy.trt_backend import _restore_rotations
+
+        raw = torch.tensor([[[1.01, 0, 0, 0.002, 0.99, 0, 0, 0, 1]]])
+        rotation = _restore_rotations(raw).reshape(3, 3)
+        torch.testing.assert_close(rotation, torch.eye(3))
+        torch.testing.assert_close(torch.linalg.det(rotation), torch.tensor(1.0))
+
+    @unittest.skipUnless(torch.cuda.is_available(), "Requires CUDA graph capture")
+    def test_replay_updates_image_camera_and_depth(self):
+        from benchmark_bop import GraphPipeline, pack_poses
+
+        device = torch.device("cuda")
+        prep = make_preprocessor(device=device)
+
+        def predict(x, sizes, k):
+            scores = x[:, :2, 0, 0]
+            labels = sizes
+            rotations = torch.eye(3, device=device).expand(1, 2, 3, 3)
+            translations = torch.stack([x[:, 3, 0, 0], k[:, 0, 0], k[:, 1, 1]], -1)
+            return labels, None, scores, rotations, translations[:, None].expand(-1, 2, -1)
+
+        graph = GraphPipeline(prep, predict, (2, 4), 0)
+        for color, scale, focal in [([200, 20, 0], 0.1, 500), ([10, 255, 0], 0.3, 600)]:
+            rgb = torch.tensor(color, dtype=torch.uint8)[:, None, None].expand(3, 2, 4)
+            raw = torch.full((1, 2, 4), 5000, dtype=torch.uint16)
+            k = torch.eye(3)[None] * focal
+            actual = graph(rgb, raw, scale, k)
+            expected = pack_poses(predict(*prep(rgb, raw, scale), k.to(device)))
+            np.testing.assert_array_equal(actual, expected.cpu().numpy())
+        with self.assertRaisesRegex(ValueError, "fixed source resolution"):
+            graph(rgb[:, :, :2], raw, scale, k)

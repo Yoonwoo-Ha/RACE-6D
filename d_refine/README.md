@@ -5,6 +5,12 @@ object along its viewing ray. It preserves the projected origin, rotation, label
 The RGB network needs no retraining. Report the refined pipeline as **RGB-D** because it uses
 depth at inference.
 
+## BOP19 CSV
+
+Add `--depth-refine` to the [RGB benchmark command](../README.md#bop19-inference-benchmark).
+The dataset root must contain `models_eval/`, registered depth PNGs and camera depth scales.
+Use a separate output filename for refined results. Both PyTorch and [TensorRT](../deploy/README.md) support this flag.
+
 ## Try one LM-O frame
 
 Run this Python example from the repository root after [installation](../README.md#installation).

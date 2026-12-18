@@ -10,6 +10,7 @@ build/
 # PyTorch checkpoints & models
 *.pth
 *.onnx
+*.plan
 *.pt
 *.bin
 

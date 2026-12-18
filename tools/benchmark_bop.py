@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.core import YAMLConfig
-from src.zoo.race6d.cuda_graph import CUDAGraphRunner
+from src.zoo.race6d.cuda_graph import capture_forward
 
 
 def parse_args():
@@ -41,12 +41,27 @@ def parse_args():
     )
     parser.add_argument("-d", "--device", default="cuda", help="cuda, cuda:N or cpu")
     parser.add_argument(
-        "--cuda-graph", action="store_true", help="Require CUDA graph capture instead of eager execution"
+        "--cuda-graph",
+        action="store_true",
+        help="Capture preprocessing, inference and pose packing for a fixed source resolution",
     )
     parser.add_argument(
         "--warmup", type=int, default=100, help="Number of synthetic warm-up frames (default: 100)"
     )
+    parser.add_argument(
+        "--trt-cache",
+        type=Path,
+        metavar="DIR",
+        help="Use TensorRT FP16 and build or reuse a local engine in DIR (requires --cuda-graph)",
+    )
+    parser.add_argument(
+        "--depth-refine",
+        action="store_true",
+        help="Refine RGB poses using registered depth and models_eval meshes (RGB-D inference)",
+    )
     args = parser.parse_args()
+    if args.trt_cache and not args.cuda_graph:
+        parser.error("--trt-cache requires --cuda-graph")
     if args.warmup < 0:
         parser.error("--warmup must be nonnegative")
     if args.output.suffix != ".csv":
@@ -108,22 +123,31 @@ class Preprocess:
         self.rgb_divisor = torch.tensor(255.0, device=device)
         self.depth_divisor = torch.tensor(self.z_max if self.clip else 1000.0, device=device)
 
+    def resize_rgb(self, rgb):
+        if rgb.shape[-2:] != self.size:
+            # Preserve the training pipeline's PIL bilinear rounding.
+            return F.pil_to_tensor(F.resize(F.to_pil_image(rgb), list(self.size)))
+        return rgb
+
+    def normalize(self, rgb, depth_mm):
+        x = torch.empty((1, self.channels, *self.size), dtype=torch.float32, device=self.device)
+        torch.div(rgb, self.rgb_divisor, out=x[0, :3])
+        if self.channels == 4:
+            if depth_mm is None:
+                raise ValueError("RGB-D inference requires depth")
+            if self.clip:
+                depth_mm = depth_mm.clamp(max=self.z_max)
+            normalized = depth_mm / self.depth_divisor
+            if normalized.shape[-2:] != self.size:
+                normalized = F.resize(normalized, list(self.size), InterpolationMode.NEAREST)
+            x[0, 3].copy_(normalized[0])
+        return x
+
     def __call__(self, rgb, depth, scale):
         h, w = rgb.shape[-2:]
-        if (h, w) != self.size:
-            # Match the PIL bilinear resize used by the original inference pipeline.
-            rgb = F.pil_to_tensor(F.resize(F.to_pil_image(rgb), list(self.size)))
-        x = torch.empty((1, self.channels, *self.size), dtype=torch.float32, device=self.device)
-        torch.div(rgb.to(self.device, non_blocking=True), self.rgb_divisor, out=x[0, :3])
-        if depth is not None:
-            mm = depth.to(self.device, non_blocking=True).mul(float(scale))
-            if self.clip:
-                mm.clamp_(max=self.z_max)
-            mm.div_(self.depth_divisor)
-            if mm.shape[-2:] != self.size:
-                mm = F.resize(mm, list(self.size), InterpolationMode.NEAREST)
-            x[0, 3].copy_(mm[0])
-        return x, torch.tensor([[w, h]], device=self.device)
+        image = self.resize_rgb(rgb).to(self.device, non_blocking=True)
+        mm = depth.to(self.device, non_blocking=True).float() * float(scale) if depth is not None else None
+        return self.normalize(image, mm), torch.tensor([[w, h]], device=self.device)
 
 
 def decode(path, channels, dtype):
@@ -135,34 +159,11 @@ def decode(path, channels, dtype):
     return image
 
 
-def setup_inference(model, post, prep, args):
-    device = prep.device
-    h, w = prep.size
-    x = torch.zeros((1, prep.channels, h, w), device=device)
-    sizes = torch.tensor([[w, h]], device=device)
-    k = torch.tensor([[[1000.0, 0.0, w / 2], [0.0, 1000.0, h / 2], [0.0, 0.0, 1.0]]], device=device)
-
-    def infer(images, sizes, cam_K):
-        return post(model(images), sizes, cam_K=cam_K)
-
-    for _ in range(args.warmup):
-        infer(x, sizes, k)
-    if args.cuda_graph:
-        infer = CUDAGraphRunner(model, post, x, sizes, k)
-        if infer.graph is None:
-            raise RuntimeError(f"CUDA graph capture failed: {infer.capture_error}")
-        for _ in range(10):
-            infer(x, sizes, k)
-    if device.type == "cuda":
-        torch.cuda.synchronize(device)
-    return infer
-
-
-def poses_to_cpu(predictions):
+def pack_poses(predictions):
     labels, _, scores, rotations, translations = predictions
     # Keep all top-k estimates. Use the same descending order for tied scores as the reference.
     idx = torch.argsort(scores[0], descending=True)
-    poses = torch.cat(
+    return torch.cat(
         (
             labels[0, idx, None].float(),
             scores[0, idx, None],
@@ -171,10 +172,57 @@ def poses_to_cpu(predictions):
         ),
         dim=1,
     )
-    return poses.cpu().numpy()
 
 
-def benchmark(args, image_ids, prep, infer, stream):
+def poses_to_cpu(predictions):
+    return pack_poses(predictions).cpu().numpy()
+
+
+class GraphPipeline:
+    """Batch-one replay with raw input buffers and packed pose output."""
+
+    def __init__(self, prep, infer, original_size, warmup, refiner=None):
+        self.prep = prep
+        self.infer = infer
+        self.refiner = refiner
+        self.original_size = tuple(original_size)
+        h, w = self.original_size
+        device = prep.device
+        self.rgb = torch.zeros((*prep.size, 3), dtype=torch.uint8, device=device).permute(2, 0, 1)
+        self.sizes = torch.tensor([[w, h]], device=device)
+        self.k = torch.tensor([[[1000.0, 0.0, w / 2], [0.0, 1000.0, h / 2], [0.0, 0.0, 1.0]]], device=device)
+        self.depth = None
+        if prep.channels == 4 or refiner is not None:
+            self.depth = torch.zeros((1, h, w), device=device, dtype=torch.uint16)
+            self.scale = torch.ones((), device=device)
+        self.graph, self.rows = capture_forward(self._forward, device, warmup + 20)
+        for _ in range(10):
+            self.graph.replay()
+        torch.cuda.synchronize(device)
+
+    def _forward(self):
+        mm = self.depth.float() * self.scale if self.depth is not None else None
+        x = self.prep.normalize(self.rgb, mm)
+        predictions = self.infer(x, self.sizes, self.k)
+        if self.refiner is not None:
+            predictions = self.refiner(predictions, self.k, mm)
+        return pack_poses(predictions)
+
+    def __call__(self, rgb, depth, scale, k):
+        if tuple(rgb.shape[-2:]) != self.original_size:
+            raise ValueError("CUDA graph requires fixed source resolution. Use eager mode for varying sizes.")
+        self.rgb.copy_(self.prep.resize_rgb(rgb), non_blocking=True)
+        self.k.copy_(k, non_blocking=True)
+        if self.depth is not None:
+            self.depth.copy_(depth, non_blocking=True)
+            self.scale.fill_(float(scale))
+        self.graph.replay()
+        return self.rows.cpu().numpy()
+
+
+def benchmark(args, image_ids, prep, infer, stream, refiner=None):
+    graph = None
+    needs_depth = prep.channels == 4 or refiner is not None
     elapsed = []
     last_scene = None
     for scene, image in image_ids:
@@ -184,21 +232,33 @@ def benchmark(args, image_ids, prep, infer, stream):
                 cameras = json.load(f)
             last_scene = scene
         camera = cameras.get(str(image), {})
-        required = ("cam_K", "depth_scale") if prep.channels == 4 else ("cam_K",)
+        required = ("cam_K", "depth_scale") if needs_depth else ("cam_K",)
         for key in required:
             if key not in camera:
                 raise ValueError(f"{folder / 'scene_camera.json'}: missing {key} for image {image}")
         filename = f"{image:06d}.png"
         rgb = decode(folder / "rgb" / filename, 3, torch.uint8)
         depth = None
-        if prep.channels == 4:
+        if needs_depth:
             depth = decode(folder / "depth" / filename, 1, torch.uint16)
+            if depth.shape[-2:] != rgb.shape[-2:]:
+                raise ValueError(f"Depth and RGB sizes differ at scene {scene}, image {image}")
 
+        # The first decoded frame provides dimensions only. Capture uses synthetic inputs.
+        if graph is None and args.cuda_graph:
+            graph = GraphPipeline(prep, infer, rgb.shape[-2:], args.warmup, refiner)
         start = time.perf_counter()
         k = torch.tensor(camera["cam_K"], dtype=torch.float32).reshape(1, 3, 3)
         scale = camera["depth_scale"] if depth is not None else None
-        x, sizes = prep(rgb, depth, scale)
-        rows = poses_to_cpu(infer(x, sizes, k.to(prep.device)))
+        if graph is not None:
+            rows = graph(rgb, depth, scale, k)
+        else:
+            x, sizes = prep(rgb, depth if prep.channels == 4 else None, scale)
+            k = k.to(prep.device)
+            predictions = infer(x, sizes, k)
+            if refiner is not None:
+                predictions = refiner(predictions, k, depth.to(prep.device).float() * float(scale))
+            rows = poses_to_cpu(predictions)
         seconds = time.perf_counter() - start
 
         if not len(rows) or not np.isfinite(rows).all():
@@ -228,15 +288,40 @@ def main():
     cfg = YAMLConfig(args.config)
     model, post = load_model(cfg, args.resume, device)
     prep = Preprocess(cfg.yaml_cfg, device)
+    refiner = None
+    if args.depth_refine:
+        if prep.channels != 3:
+            raise ValueError("--depth-refine expects an RGB checkpoint")
+        from d_refine.depth_refine import DepthRefiner
+
+        refiner = DepthRefiner(post, args.dataset_dir / "models_eval").to(device)
+    if args.trt_cache:
+        from deploy.trt_backend import TensorRTModel
+
+        example = torch.zeros((1, prep.channels, *prep.size), device=device)
+        model = TensorRTModel(model, example, args.trt_cache)
+    backend = "TensorRT FP16" if args.trt_cache else "PyTorch FP32"
     hardware = torch.cuda.get_device_name(device) if device.type == "cuda" else "CPU"
     print(
         f"PyTorch {torch.__version__}, torchvision {torchvision.__version__}, CUDA {torch.version.cuda}, {hardware}"
     )
     print(
-        f"{len(ids)} images, batch 1, {prep.channels} channels, {prep.size}, FP32, "
+        f"{len(ids)} images, batch 1, {prep.channels} channels, {prep.size}, {backend}, depth refinement {args.depth_refine}, "
         f"matmul precision {torch.get_float32_matmul_precision()}, warm-up {args.warmup}"
     )
-    infer = setup_inference(model, post, prep, args)
+
+    def infer(images, sizes, cam_K):
+        return post(model(images), sizes, cam_K=cam_K)
+
+    if not args.cuda_graph:
+        h, w = prep.size
+        x = torch.zeros((1, prep.channels, h, w), device=device)
+        sizes = torch.tensor([[w, h]], device=device)
+        k = torch.tensor([[[1000.0, 0.0, w / 2], [0.0, 1000.0, h / 2], [0.0, 0.0, 1.0]]], device=device)
+        for _ in range(args.warmup):
+            infer(x, sizes, k)
+        if device.type == "cuda":
+            torch.cuda.synchronize(device)
     print("CUDA graph" if args.cuda_graph else "Eager")
 
     # Never publish a partial result if a required frame is missing or inference fails.
@@ -244,7 +329,7 @@ def main():
     with tempfile.TemporaryDirectory(dir=args.output.parent) as tmp:
         path = Path(tmp) / args.output.name
         with path.open("w", encoding="utf-8") as stream:
-            ms = benchmark(args, ids, prep, infer, stream)
+            ms = benchmark(args, ids, prep, infer, stream, refiner)
         path.replace(args.output)
     print(
         f"{args.output} | {len(ms)} images | mean {ms.mean():.3f} ms | median {np.median(ms):.3f} ms | "
