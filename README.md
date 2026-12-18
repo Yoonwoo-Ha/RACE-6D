@@ -58,8 +58,8 @@ in the checksum list. Use `-t` for fine-tuning and a full training checkpoint fo
 | HB | RGB +<br>D&nbsp;refine | [0.768](https://bop.felk.cvut.cz/sub_info/56629/) | 9.157 | 2.867 | 109.2&nbsp;/&nbsp;348.8 | 40 | [YAML](configs/race6d/r50vd/race6d_r50vd_hb_rgb.yml) | [Download](https://drive.google.com/open?id=1tdstbkLSvi8QiHSVgYqqci4i59CxHcqk) |
 | IC-BIN | RGB | 0.597 | 8.386 | 2.121 | 119.3&nbsp;/&nbsp;471.4 | 29 | [YAML](configs/race6d/r50vd/race6d_r50vd_icbin_rgb.yml) | [Download](https://drive.google.com/open?id=1iOo6LbSpFtaZQVk_A63OU2LAUxEXk_yy) |
 | IC-BIN | RGB +<br>D&nbsp;refine | 0.656 | 9.118 | 2.835 | 109.7&nbsp;/&nbsp;352.7 | 29 | [YAML](configs/race6d/r50vd/race6d_r50vd_icbin_rgb.yml) | [Download](https://drive.google.com/open?id=1iOo6LbSpFtaZQVk_A63OU2LAUxEXk_yy) |
-| ITODD | RGB<br>(gray) | [0.320](https://bop.felk.cvut.cz/sub_info/56675/) | 13.804 | 6.913 | 72.4&nbsp;/&nbsp;144.7 | 29 | P-aligned | Unreleased |
-| ITODD | RGB +<br>D&nbsp;refine | [0.418](https://bop.felk.cvut.cz/sub_info/56676/) | 15.213 | 8.149 | 65.7&nbsp;/&nbsp;122.7 | 29 | P-aligned | Unreleased |
+| ITODD | RGB<br>(gray) | [0.320](https://bop.felk.cvut.cz/sub_info/56675/) | 13.804 | 6.913 | 72.4&nbsp;/&nbsp;144.7 | 29 | - | - |
+| ITODD | RGB +<br>D&nbsp;refine | [0.418](https://bop.felk.cvut.cz/sub_info/56676/) | 15.213 | 8.149 | 65.7&nbsp;/&nbsp;122.7 | 29 | - | - |
 
 **AR** uses BOP19 server scores for PyTorch. † marks local BOP19 evaluation.<br>
 Timing includes preprocessing, transfers, inference, postprocessing and the final CPU copy.
