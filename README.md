@@ -43,7 +43,7 @@ in the checksum list. Use `-t` for fine-tuning and a full training checkpoint fo
 
 | Dataset | Input | PyTorch AR | PyTorch (ms) | TensorRT FP16 (ms) | Images | Epochs | Config | EMA |
 |---|---|---:|---:|---:|---:|---:|---|---|
-| LM-O | RGB | 0.669 | 8.445 | 2.128 | 200 | 50 | [YAML](configs/race6d/r50vd/race6d_r50vd_lmo_rgb.yml) | [Download](https://drive.google.com/open?id=1b-Tgju9JtF1Apj1IGzLhE98agMrFq5O3) |
+| LM-O | RGB | 0.683 | 8.348 | 2.142 | 200 | 58 | [YAML](configs/race6d/r50vd/race6d_r50vd_lmo_rgb_epoch58.yml) | [Download](https://github.com/Yoonwoo-Ha/RACE-6D/releases/download/lmo-epoch58/lmo_epoch58_ema.pth) |
 | YCB-V | RGB | 0.782 | 7.936 | 2.136 | 900 | 66 | [YAML](configs/race6d/r50vd/race6d_r50vd_ycbv_rgb_bop.yml) | [Download](https://drive.google.com/open?id=1Ai2ZAN7hF-_JfTUwIR35ibMPcgXTGyPA) |
 | YCB-V | RGB-D (stage 2) | 0.836 | 8.543 | 2.336 | 900 | 77 + 6 | [YAML](configs/race6d/r50vd/race6d_r50vd_ycbv_rgbd_ft_bop.yml) | [Download](https://drive.google.com/open?id=1CGzNoRn7g5arxQc5i7M0ywEA9y63PTGn) |
 | YCB-V | RGB-D (stage 1) | 0.804 | 8.445 | 2.384 | 900 | 77 | [YAML](configs/race6d/r50vd/race6d_r50vd_ycbv_rgbd_bop.yml) | [Download](https://drive.google.com/open?id=1MKS1zD6eNq0wH8nO6DJnOhF8LuvYD5Qm) |
@@ -59,8 +59,9 @@ On locally scored test sets, AR differed by at most **0.13 percentage points**.
 See [TensorRT setup and per-model results](deploy/README.md).
 
 AR is from local BOP19 evaluation except for HB, which uses a [previous BOP submission](https://bop.felk.cvut.cz/sub_info/36204/).
-The [LM-O leaderboard result](https://bop.felk.cvut.cz/sub_info/43172/) used a separate epoch-58 checkpoint
-(0.683 AR, 8.346 ms locally). ITODD weights are pending server evaluation.
+The [LM-O leaderboard checkpoint (epoch 58)](https://bop.felk.cvut.cz/sub_info/43172/) requires the linked inference YAML for its GELU and SiLU activations.
+The [original epoch-50 EMA](https://drive.google.com/open?id=1b-Tgju9JtF1Apj1IGzLhE98agMrFq5O3) uses the [base training YAML](configs/race6d/r50vd/race6d_r50vd_lmo_rgb.yml).
+ITODD weights are pending server evaluation.
 
 **Timing** includes preprocessing, GPU transfers, inference, postprocessing, sorting and the final CPU copy.
 It excludes image decoding, setup, 100 synthetic warm-up frames, graph warm-up and CSV writing.
@@ -108,6 +109,7 @@ python "$TOOLKIT/scripts/eval_bop19_pose.py" --renderer_type=cpp \
 <summary>SHA-256 checksums</summary>
 
 ```text
+6fac12b051c3b6056917fafd8fce67c9272bbd59e242662ffe4e2194b8d2e841  lmo_epoch58_ema.pth
 668c57e08606dc335c7abdc50bf5f51d9272e97e572a9852dae2f5a343705258  race6d_r50vd_lmo_rgb_ema.pth
 c83bffa2e5f3a7f1e0a73def9ac0ccc28e55d959fb334e2f0e23dda9547a9ae3  race6d_r50vd_ycbv_rgb_ema.pth
 c1528c9a7d068401d05a4434befd41545edcc838fcb295b473275c4713eea1a5  race6d_r50vd_ycbv_rgbd_ema.pth
@@ -157,7 +159,7 @@ python tools/train.py -c configs/race6d/r50vd/race6d_r50vd_ycbv_rgbd_ft.yml \
 ```bash
 CFG=configs/race6d/r50vd/race6d_r50vd_lmo_rgb.yml
 python tools/train.py -c "$CFG" --use-amp
-python tools/train.py -c "$CFG" --test-only -r checkpoints/race6d_r50vd_lmo_rgb_ema.pth
+python tools/train.py -c configs/race6d/r50vd/race6d_r50vd_lmo_rgb_epoch58.yml --test-only -r checkpoints/lmo_epoch58_ema.pth
 ```
 
 `--test-only` reports COCO box metrics. Enable [per-epoch BOP evaluation](src/solver/README.md)

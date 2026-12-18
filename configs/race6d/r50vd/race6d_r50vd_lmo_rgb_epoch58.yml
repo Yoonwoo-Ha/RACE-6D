@@ -1,0 +1,8 @@
+# Inference overrides for the LM-O epoch-58 EMA.
+__include__: ['./race6d_r50vd_lmo_rgb.yml']
+HybridEncoder:
+  enc_act: gelu
+  act: silu
+RACE6DTransformer_DQE:
+  activation: silu
+  mlp_act: silu

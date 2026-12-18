@@ -14,7 +14,7 @@ Use a separate output filename for refined results. Both PyTorch and [TensorRT](
 ## Try one LM-O frame
 
 Run this Python example from the repository root after [installation](../README.md#installation).
-Save the [released LM-O EMA](../README.md#bop19-inference-benchmark) under `checkpoints/`.
+Save the [LM-O epoch-58 EMA](../README.md#bop19-inference-benchmark) under `checkpoints/`.
 Set `root` to the BOP dataset with its original `models_eval/` meshes, camera metadata and
 aligned RGB and depth images. The standard benchmark runs without this optional step.
 
@@ -31,8 +31,8 @@ from benchmark_bop import YAMLConfig, Preprocess, decode, load_model, targets
 
 root = Path("/path/to/lmo")
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-cfg = YAMLConfig("configs/race6d/r50vd/race6d_r50vd_lmo_rgb.yml")
-model, post = load_model(cfg, "checkpoints/race6d_r50vd_lmo_rgb_ema.pth", device)
+cfg = YAMLConfig("configs/race6d/r50vd/race6d_r50vd_lmo_rgb_epoch58.yml")
+model, post = load_model(cfg, "checkpoints/lmo_epoch58_ema.pth", device)
 prepare = Preprocess(cfg.yaml_cfg, device)
 refine = DepthRefiner(post, root / "models_eval").to(device)
 
@@ -77,17 +77,15 @@ Override defaults at construction, for example
 Paired runs on BOP19 test images with the released RGB checkpoints, batch 1, CUDA Graphs,
 FP32 with TF32. Times include preprocessing, depth transfer and scaling when enabled,
 postprocessing and the final CPU copy. Mesh sampling and image decoding are excluded.
-AR is from local BOP19 evaluation.
+AR is from local BOP19 evaluation except for HB, where the links point to BOP server scores.
 
 | Dataset | RGB AR | Refined AR | RGB (ms) | Refined (ms) |
 |---|---:|---:|---:|---:|
-| LM-O | 0.669 | 0.728 | 8.441 | 9.039 |
+| LM-O | 0.683 | 0.733 | 8.348 | 8.973 |
 | YCB-V | 0.782 | 0.831 | 7.935 | 8.678 |
 | T-LESS | 0.680 | 0.727 | 10.750 | 11.508 |
 | TUD-L | 0.802 | 0.893 | 8.415 | 8.931 |
 | IC-BIN | 0.597 | 0.656 | 8.379 | 9.118 |
-| HB | — | — | 8.397 | 9.157 |
+| HB | [0.682](https://bop.felk.cvut.cz/sub_info/36204/) | [0.768](https://bop.felk.cvut.cz/sub_info/56629/) | 8.397 | 9.157 |
 
-HB test AR requires server evaluation. The [LM-O submission](https://bop.felk.cvut.cz/sub_info/43173/)
-used a separate epoch-58 RGB checkpoint. With those weights we measured 0.733 refined AR
-and 8.973 ms per image locally.
+LM-O uses the same epoch-58 EMA for both runs. See [TensorRT FP16 results](../deploy/README.md#rtx-3090-measurements).

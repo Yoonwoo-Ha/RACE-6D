@@ -45,11 +45,11 @@ Each row compares the same checkpoint on the same BOP19 test images, one pass pe
 The PyTorch baseline used the original CUDA graph. TensorRT used the expanded graph.
 Times are milliseconds per image. P95 is the TensorRT 95th percentile.
 AR is scored locally with the BOP Toolkit and C++ renderer. HB test AR requires the server.
-The LM-O epoch 58 rows use separate weights from the [leaderboard submission](https://bop.felk.cvut.cz/sub_info/43172/).
+LM-O uses the [epoch-58 EMA and inference YAML](../README.md#bop19-inference-benchmark).
 
 | Dataset | Input | PyTorch AR | TRT AR | PyTorch ms | TRT ms | TRT P95 | Speedup |
 |---|---|---:|---:|---:|---:|---:|---:|
-| LM-O | RGB | 0.66931 | 0.66853 | 8.445 | 2.128 | 2.163 | 3.97× |
+| LM-O | RGB | 0.68328 | 0.68326 | 8.348 | 2.142 | 2.173 | 3.90× |
 | YCB-V | RGB | 0.78170 | 0.78158 | 7.936 | 2.136 | 2.240 | 3.72× |
 | YCB-V | RGB-D (stage 2) | 0.83556 | 0.83524 | 8.543 | 2.336 | 2.389 | 3.66× |
 | YCB-V | RGB-D (stage 1) | 0.80421 | 0.80407 | 8.445 | 2.384 | 2.479 | 3.54× |
@@ -58,11 +58,9 @@ The LM-O epoch 58 rows use separate weights from the [leaderboard submission](ht
 | TUD-L | RGB | 0.80172 | 0.80055 | 8.413 | 2.151 | 2.222 | 3.91× |
 | HB | RGB | — | — | 8.400 | 2.132 | 2.172 | 3.94× |
 | IC-BIN | RGB | 0.59725 | 0.59756 | 8.386 | 2.121 | 2.163 | 3.95× |
-| LM-O | RGB + depth refinement | 0.72835 | 0.72829 | 9.039 | 2.731 | 2.839 | 3.31× |
+| LM-O | RGB + depth refinement | 0.73259 | 0.73244 | 8.973 | 2.725 | 2.850 | 3.29× |
 | YCB-V | RGB + depth refinement | 0.83093 | 0.83087 | 8.678 | 2.878 | 2.960 | 3.02× |
 | T-LESS | RGB + depth refinement | 0.72709 | 0.72715 | 11.508 | 5.440 | 5.803 | 2.12× |
 | TUD-L | RGB + depth refinement | 0.89269 | 0.89174 | 8.931 | 2.684 | 2.782 | 3.33× |
 | HB | RGB + depth refinement | — | — | 9.157 | 2.867 | 2.955 | 3.19× |
 | IC-BIN | RGB + depth refinement | 0.65560 | 0.65568 | 9.118 | 2.835 | 2.882 | 3.22× |
-| LM-O (epoch 58) | RGB | 0.68328 | 0.68326 | 8.348 | 2.142 | 2.173 | 3.90× |
-| LM-O (epoch 58) | RGB + depth refinement | 0.73259 | 0.73244 | 8.973 | 2.725 | 2.850 | 3.29× |
