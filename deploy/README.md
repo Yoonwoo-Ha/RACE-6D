@@ -60,7 +60,7 @@ See the [benchmark notes](../README.md#bop19-inference-benchmark) for LM-O epoch
 | ITODD | RGB | [0.320](https://bop.felk.cvut.cz/sub_info/56675/) | [0.320](https://bop.felk.cvut.cz/sub_info/56679/) | 13.804 | 6.913 | 7.138 | 2.00× |
 | IC-BIN | RGB | 0.59725 | 0.59756 | 8.386 | 2.121 | 2.163 | 3.95× |
 | LM-O | RGB + depth refinement | 0.73259 | 0.73244 | 8.973 | 2.725 | 2.850 | 3.29× |
-| YCB-V | RGB + depth refinement | 0.83093 | 0.83087 | 8.678 | 2.878 | 2.960 | 3.02× |
+| YCB-V | RGB + depth refinement | 0.83093 | 0.83087 | 8.677 | 2.878 | 2.960 | 3.02× |
 | T-LESS | RGB + depth refinement | 0.72709 | 0.72715 | 11.508 | 5.440 | 5.803 | 2.12× |
 | TUD-L | RGB + depth refinement | 0.89269 | 0.89174 | 8.931 | 2.684 | 2.782 | 3.33× |
 | HB | RGB + depth refinement | [0.768](https://bop.felk.cvut.cz/sub_info/56629/) | [0.768](https://bop.felk.cvut.cz/sub_info/56686/) | 9.157 | 2.867 | 2.955 | 3.19× |

@@ -44,15 +44,25 @@ in the checksum list. Use `-t` for fine-tuning and a full training checkpoint fo
 | Dataset | Input | PyTorch AR | PyTorch (ms) | TensorRT FP16 (ms) | FPS (PyTorch / TRT) | Epochs | Config | EMA |
 |---|---|---:|---:|---:|---:|---:|---|---|
 | LM-O | RGB | 0.683 | 8.348 | 2.142 | 119.8 / 466.8 | 58 | [YAML](configs/race6d/r50vd/race6d_r50vd_lmo_rgb_epoch58.yml) | [Download](https://github.com/Yoonwoo-Ha/RACE-6D/releases/download/lmo-epoch58/lmo_epoch58_ema.pth) |
+| LM-O | RGB + D refine | 0.733 | 8.973 | 2.725 | 111.4 / 367.0 | 58 | [YAML](configs/race6d/r50vd/race6d_r50vd_lmo_rgb_epoch58.yml) | [Download](https://github.com/Yoonwoo-Ha/RACE-6D/releases/download/lmo-epoch58/lmo_epoch58_ema.pth) |
 | YCB-V | RGB | 0.782 | 7.936 | 2.136 | 126.0 / 468.3 | 66 | [YAML](configs/race6d/r50vd/race6d_r50vd_ycbv_rgb_bop.yml) | [Download](https://drive.google.com/open?id=1Ai2ZAN7hF-_JfTUwIR35ibMPcgXTGyPA) |
+| YCB-V | RGB + D refine | 0.831 | 8.677 | 2.878 | 115.2 / 347.5 | 66 | [YAML](configs/race6d/r50vd/race6d_r50vd_ycbv_rgb_bop.yml) | [Download](https://drive.google.com/open?id=1Ai2ZAN7hF-_JfTUwIR35ibMPcgXTGyPA) |
 | YCB-V | RGB-D (stage 2) | 0.836 | 8.543 | 2.336 | 117.1 / 428.0 | 77 + 6 | [YAML](configs/race6d/r50vd/race6d_r50vd_ycbv_rgbd_ft_bop.yml) | [Download](https://drive.google.com/open?id=1CGzNoRn7g5arxQc5i7M0ywEA9y63PTGn) |
 | YCB-V | RGB-D (stage 1) | 0.804 | 8.445 | 2.384 | 118.4 / 419.5 | 77 | [YAML](configs/race6d/r50vd/race6d_r50vd_ycbv_rgbd_bop.yml) | [Download](https://drive.google.com/open?id=1MKS1zD6eNq0wH8nO6DJnOhF8LuvYD5Qm) |
 | T-LESS | RGB | 0.680 | 10.762 | 4.669 | 92.9 / 214.2 | 30 | [YAML](configs/race6d/r50vd/race6d_r50vd_tless_rgb.yml) | [Download](https://drive.google.com/open?id=1QNF0Q6DY6V5-MbIUoWgHU-TOqOmXsgCv) |
+| T-LESS | RGB + D refine | 0.727 | 11.508 | 5.440 | 86.9 / 183.8 | 30 | [YAML](configs/race6d/r50vd/race6d_r50vd_tless_rgb.yml) | [Download](https://drive.google.com/open?id=1QNF0Q6DY6V5-MbIUoWgHU-TOqOmXsgCv) |
 | T-LESS | RGB-D | 0.755 | 10.846 | 4.959 | 92.2 / 201.7 | 27 | [YAML](configs/race6d/r50vd/race6d_r50vd_tless_rgbd.yml) | [Download](https://drive.google.com/open?id=1BBXt4qXtCHyCUPipGpfavu6_Xy7a7LIS) |
 | TUD-L | RGB | 0.802 | 8.413 | 2.151 | 118.9 / 465.0 | 34 | [YAML](configs/race6d/r50vd/race6d_r50vd_tudl_rgb.yml) | [Download](https://drive.google.com/open?id=1i2vBKWWseL9W5-8es0RdJLlapXHeXKqq) |
+| TUD-L | RGB + D refine | 0.893 | 8.931 | 2.684 | 112.0 / 372.6 | 34 | [YAML](configs/race6d/r50vd/race6d_r50vd_tudl_rgb.yml) | [Download](https://drive.google.com/open?id=1i2vBKWWseL9W5-8es0RdJLlapXHeXKqq) |
 | HB | RGB | 0.682 | 8.400 | 2.132 | 119.0 / 469.1 | 40 | [YAML](configs/race6d/r50vd/race6d_r50vd_hb_rgb.yml) | [Download](https://drive.google.com/open?id=1tdstbkLSvi8QiHSVgYqqci4i59CxHcqk) |
+| HB | RGB + D refine | [0.768](https://bop.felk.cvut.cz/sub_info/56629/) | 9.157 | 2.867 | 109.2 / 348.8 | 40 | [YAML](configs/race6d/r50vd/race6d_r50vd_hb_rgb.yml) | [Download](https://drive.google.com/open?id=1tdstbkLSvi8QiHSVgYqqci4i59CxHcqk) |
 | IC-BIN | RGB | 0.597 | 8.386 | 2.121 | 119.3 / 471.4 | 29 | [YAML](configs/race6d/r50vd/race6d_r50vd_icbin_rgb.yml) | [Download](https://drive.google.com/open?id=1iOo6LbSpFtaZQVk_A63OU2LAUxEXk_yy) |
+| IC-BIN | RGB + D refine | 0.656 | 9.118 | 2.835 | 109.7 / 352.7 | 29 | [YAML](configs/race6d/r50vd/race6d_r50vd_icbin_rgb.yml) | [Download](https://drive.google.com/open?id=1iOo6LbSpFtaZQVk_A63OU2LAUxEXk_yy) |
 | ITODD | RGB (gray) | 0.320 | 13.804 | 6.913 | 72.4 / 144.7 | 29 | P-aligned | Unreleased |
+| ITODD | RGB + D refine | [0.418](https://bop.felk.cvut.cz/sub_info/56676/) | 15.213 | 8.149 | 65.7 / 122.7 | 29 | P-aligned | Unreleased |
+
+**[RGB + D refine](d_refine/README.md)** reuses the RGB checkpoint and applies registered depth at inference.
+It counts as RGB-D and requires evaluation meshes. Both latency columns include refinement for these rows.
 
 FPS is 1,000 divided by the unrounded mean latency in milliseconds at batch size 1.
 Mean latency per image uses the original CUDA graph for PyTorch FP32 with TF32 and the expanded graph for TensorRT.
@@ -68,7 +78,7 @@ The [original epoch-50 EMA](https://drive.google.com/open?id=1b-Tgju9JtF1Apj1IGz
 The benchmark used a custom TIFF loader and replicated grayscale input across three channels.
 
 **Timing** includes preprocessing, GPU transfers, inference, postprocessing, sorting and the final CPU copy.
-It excludes image decoding, setup, 100 synthetic warm-up frames, graph warm-up and CSV writing.
+It excludes image decoding, setup, synthetic warm-up, graph warm-up and CSV writing.
 Each target image runs once. CSV times are in seconds.
 
 Use the original [BOP test split and targets](https://bop.felk.cvut.cz/datasets/). Standard inference needs

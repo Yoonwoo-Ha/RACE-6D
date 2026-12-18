@@ -82,7 +82,7 @@ AR is from local BOP19 evaluation except for HB and ITODD, where the links point
 | Dataset | RGB AR | Refined AR | RGB (ms) | Refined (ms) |
 |---|---:|---:|---:|---:|
 | LM-O | 0.683 | 0.733 | 8.348 | 8.973 |
-| YCB-V | 0.782 | 0.831 | 7.935 | 8.678 |
+| YCB-V | 0.782 | 0.831 | 7.935 | 8.677 |
 | T-LESS | 0.680 | 0.727 | 10.750 | 11.508 |
 | TUD-L | 0.802 | 0.893 | 8.415 | 8.931 |
 | IC-BIN | 0.597 | 0.656 | 8.379 | 9.118 |
