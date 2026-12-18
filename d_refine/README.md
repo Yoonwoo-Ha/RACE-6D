@@ -74,20 +74,20 @@ Override defaults at construction, for example
 
 ## RTX 3090 results
 
-Paired runs on BOP19 test images with RGB checkpoints, batch 1, CUDA Graphs,
-FP32 with TF32. Times include preprocessing, depth transfer and scaling when enabled,
-postprocessing and the final CPU copy. Mesh sampling and image decoding are excluded.
-AR is from local BOP19 evaluation except for HB and ITODD, where the links point to BOP server scores.
+AR links to BOP19 server results. These separate paired runs use the same RGB checkpoint per dataset with PyTorch FP32, TF32 and CUDA Graphs at batch size 1.
+Timings include preprocessing, transfers, refinement when enabled and the final CPU copy. Image decoding and mesh sampling are excluded.
 
-| Dataset | RGB AR | Refined AR | RGB (ms) | Refined (ms) |
-|---|---:|---:|---:|---:|
-| LM-O | 0.683 | 0.733 | 8.348 | 8.973 |
-| YCB-V | 0.782 | 0.831 | 7.935 | 8.677 |
-| T-LESS | 0.680 | 0.727 | 10.750 | 11.508 |
-| TUD-L | 0.802 | 0.893 | 8.415 | 8.931 |
-| IC-BIN | 0.597 | 0.656 | 8.379 | 9.118 |
-| HB | [0.682](https://bop.felk.cvut.cz/sub_info/36204/) | [0.768](https://bop.felk.cvut.cz/sub_info/56629/) | 8.397 | 9.157 |
-| ITODD | [0.320](https://bop.felk.cvut.cz/sub_info/56675/) | [0.418](https://bop.felk.cvut.cz/sub_info/56676/) | 13.804 | 15.213 |
+<table width="100%">
+<thead><tr><th width="240">Dataset</th><th width="260">RGB AR</th><th width="300">Refined AR</th><th width="280">RGB (ms)</th><th width="300">Refined (ms)</th></tr></thead>
+<tbody>
+<tr><td align="center">LM-O</td><td align="center"><a href="https://bop.felk.cvut.cz/sub_info/43172/">0.683</a></td><td align="center"><a href="https://bop.felk.cvut.cz/sub_info/43173/">0.733</a></td><td align="center">8.348</td><td align="center">8.973</td></tr>
+<tr><td align="center">YCB-V</td><td align="center"><a href="https://bop.felk.cvut.cz/sub_info/35704/">0.782</a></td><td align="center"><a href="https://bop.felk.cvut.cz/sub_info/56634/">0.831</a></td><td align="center">7.935</td><td align="center">8.677</td></tr>
+<tr><td align="center">T-LESS</td><td align="center"><a href="https://bop.felk.cvut.cz/sub_info/36223/">0.680</a></td><td align="center"><a href="https://bop.felk.cvut.cz/sub_info/56632/">0.727</a></td><td align="center">10.750</td><td align="center">11.508</td></tr>
+<tr><td align="center">TUD-L</td><td align="center"><a href="https://bop.felk.cvut.cz/sub_info/35708/">0.802</a></td><td align="center"><a href="https://bop.felk.cvut.cz/sub_info/56633/">0.893</a></td><td align="center">8.415</td><td align="center">8.931</td></tr>
+<tr><td align="center">HB</td><td align="center"><a href="https://bop.felk.cvut.cz/sub_info/36204/">0.682</a></td><td align="center"><a href="https://bop.felk.cvut.cz/sub_info/56629/">0.768</a></td><td align="center">8.397</td><td align="center">9.157</td></tr>
+<tr><td align="center">IC-BIN</td><td align="center"><a href="https://bop.felk.cvut.cz/sub_info/36389/">0.597</a></td><td align="center"><a href="https://bop.felk.cvut.cz/sub_info/56630/">0.656</a></td><td align="center">8.379</td><td align="center">9.118</td></tr>
+<tr><td align="center">ITODD</td><td align="center"><a href="https://bop.felk.cvut.cz/sub_info/56675/">0.320</a></td><td align="center"><a href="https://bop.felk.cvut.cz/sub_info/56676/">0.418</a></td><td align="center">13.804</td><td align="center">15.213</td></tr>
+</tbody>
+</table>
 
-See the [ITODD checkpoint and evaluation notes](../README.md#bop19-inference-benchmark).
-LM-O uses the same epoch-58 EMA for both runs. See [TensorRT FP16 results](../deploy/README.md#rtx-3090-measurements).
+See [TensorRT FP16 results](../deploy/README.md#rtx-3090-measurements) and [ITODD benchmark notes](../README.md#bop19-inference-benchmark).

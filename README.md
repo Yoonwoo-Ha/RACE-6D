@@ -41,28 +41,29 @@ in the checksum list. Use `-t` for fine-tuning and a full training checkpoint fo
 
 **RTX 3090 · Core i9-12900K · 640 × 480 input · batch 1**
 
-| Dataset | Input | AR | PyTorch<br>ms | TRT FP16<br>ms | FPS<br>PyTorch / TRT | Epochs | Config | EMA |
-|---|---|---:|---:|---:|---:|---:|---|---|
-| LM-O | RGB | 0.683 | 8.348 | 2.142 | 119.8&nbsp;/&nbsp;466.8 | 58 | [YAML](configs/race6d/r50vd/race6d_r50vd_lmo_rgb_epoch58.yml) | [Download](https://github.com/Yoonwoo-Ha/RACE-6D/releases/download/lmo-epoch58/lmo_epoch58_ema.pth) |
-| LM-O | RGB +<br>D&nbsp;refine | 0.733<sup>†</sup> | 8.973 | 2.725 | 111.4&nbsp;/&nbsp;367.0 | 58 | [YAML](configs/race6d/r50vd/race6d_r50vd_lmo_rgb_epoch58.yml) | [Download](https://github.com/Yoonwoo-Ha/RACE-6D/releases/download/lmo-epoch58/lmo_epoch58_ema.pth) |
-| YCB-V | RGB | 0.782 | 7.936 | 2.136 | 126.0&nbsp;/&nbsp;468.3 | 66 | [YAML](configs/race6d/r50vd/race6d_r50vd_ycbv_rgb_bop.yml) | [Download](https://drive.google.com/open?id=1Ai2ZAN7hF-_JfTUwIR35ibMPcgXTGyPA) |
-| YCB-V | RGB +<br>D&nbsp;refine | 0.831 | 8.677 | 2.878 | 115.2&nbsp;/&nbsp;347.5 | 66 | [YAML](configs/race6d/r50vd/race6d_r50vd_ycbv_rgb_bop.yml) | [Download](https://drive.google.com/open?id=1Ai2ZAN7hF-_JfTUwIR35ibMPcgXTGyPA) |
-| YCB-V | RGB-D<br>Stage&nbsp;2 | 0.836 | 8.543 | 2.336 | 117.1&nbsp;/&nbsp;428.0 | 77 + 6 | [YAML](configs/race6d/r50vd/race6d_r50vd_ycbv_rgbd_ft_bop.yml) | [Download](https://drive.google.com/open?id=1CGzNoRn7g5arxQc5i7M0ywEA9y63PTGn) |
-| YCB-V | RGB-D<br>Stage&nbsp;1 | 0.804<sup>†</sup> | 8.445 | 2.384 | 118.4&nbsp;/&nbsp;419.5 | 77 | [YAML](configs/race6d/r50vd/race6d_r50vd_ycbv_rgbd_bop.yml) | [Download](https://drive.google.com/open?id=1MKS1zD6eNq0wH8nO6DJnOhF8LuvYD5Qm) |
-| T-LESS | RGB | 0.680 | 10.762 | 4.669 | 92.9&nbsp;/&nbsp;214.2 | 30 | [YAML](configs/race6d/r50vd/race6d_r50vd_tless_rgb.yml) | [Download](https://drive.google.com/open?id=1QNF0Q6DY6V5-MbIUoWgHU-TOqOmXsgCv) |
-| T-LESS | RGB +<br>D&nbsp;refine | 0.727 | 11.508 | 5.440 | 86.9&nbsp;/&nbsp;183.8 | 30 | [YAML](configs/race6d/r50vd/race6d_r50vd_tless_rgb.yml) | [Download](https://drive.google.com/open?id=1QNF0Q6DY6V5-MbIUoWgHU-TOqOmXsgCv) |
-| T-LESS | RGB-D | 0.755 | 10.846 | 4.959 | 92.2&nbsp;/&nbsp;201.7 | 27 | [YAML](configs/race6d/r50vd/race6d_r50vd_tless_rgbd.yml) | [Download](https://drive.google.com/open?id=1BBXt4qXtCHyCUPipGpfavu6_Xy7a7LIS) |
-| TUD-L | RGB | 0.802 | 8.413 | 2.151 | 118.9&nbsp;/&nbsp;465.0 | 34 | [YAML](configs/race6d/r50vd/race6d_r50vd_tudl_rgb.yml) | [Download](https://drive.google.com/open?id=1i2vBKWWseL9W5-8es0RdJLlapXHeXKqq) |
-| TUD-L | RGB +<br>D&nbsp;refine | 0.893 | 8.931 | 2.684 | 112.0&nbsp;/&nbsp;372.6 | 34 | [YAML](configs/race6d/r50vd/race6d_r50vd_tudl_rgb.yml) | [Download](https://drive.google.com/open?id=1i2vBKWWseL9W5-8es0RdJLlapXHeXKqq) |
-| HB | RGB | [0.682](https://bop.felk.cvut.cz/sub_info/36204/) | 8.400 | 2.132 | 119.0&nbsp;/&nbsp;469.1 | 40 | [YAML](configs/race6d/r50vd/race6d_r50vd_hb_rgb.yml) | [Download](https://drive.google.com/open?id=1tdstbkLSvi8QiHSVgYqqci4i59CxHcqk) |
-| HB | RGB +<br>D&nbsp;refine | [0.768](https://bop.felk.cvut.cz/sub_info/56629/) | 9.157 | 2.867 | 109.2&nbsp;/&nbsp;348.8 | 40 | [YAML](configs/race6d/r50vd/race6d_r50vd_hb_rgb.yml) | [Download](https://drive.google.com/open?id=1tdstbkLSvi8QiHSVgYqqci4i59CxHcqk) |
-| IC-BIN | RGB | 0.597 | 8.386 | 2.121 | 119.3&nbsp;/&nbsp;471.4 | 29 | [YAML](configs/race6d/r50vd/race6d_r50vd_icbin_rgb.yml) | [Download](https://drive.google.com/open?id=1iOo6LbSpFtaZQVk_A63OU2LAUxEXk_yy) |
-| IC-BIN | RGB +<br>D&nbsp;refine | 0.656 | 9.118 | 2.835 | 109.7&nbsp;/&nbsp;352.7 | 29 | [YAML](configs/race6d/r50vd/race6d_r50vd_icbin_rgb.yml) | [Download](https://drive.google.com/open?id=1iOo6LbSpFtaZQVk_A63OU2LAUxEXk_yy) |
-| ITODD | RGB<br>(gray) | [0.320](https://bop.felk.cvut.cz/sub_info/56675/) | 13.804 | 6.913 | 72.4&nbsp;/&nbsp;144.7 | 29 | - | - |
-| ITODD | RGB +<br>D&nbsp;refine | [0.418](https://bop.felk.cvut.cz/sub_info/56676/) | 15.213 | 8.149 | 65.7&nbsp;/&nbsp;122.7 | 29 | - | - |
+<table width="100%">
+<thead><tr><th width="150">Dataset</th><th width="160">Input</th><th width="110">AR</th><th width="150">PyTorch<br>ms</th><th width="150">TRT&nbsp;FP16<br>ms</th><th width="230">FPS<br>PyTorch/TRT</th><th width="130">Epochs</th><th width="130">Config</th><th width="170">EMA</th></tr></thead>
+<tbody>
+<tr><td align="center">LM-O</td><td align="center">RGB</td><td align="center"><a href="https://bop.felk.cvut.cz/sub_info/43172/">0.683</a></td><td align="center">8.348</td><td align="center">2.142</td><td align="center">119.8&nbsp;/&nbsp;466.8</td><td align="center">58</td><td align="center"><a href="configs/race6d/r50vd/race6d_r50vd_lmo_rgb_epoch58.yml">YAML</a></td><td align="center"><a href="https://github.com/Yoonwoo-Ha/RACE-6D/releases/download/lmo-epoch58/lmo_epoch58_ema.pth">Download</a></td></tr>
+<tr><td align="center">LM-O</td><td align="center">RGB +<br>D&nbsp;refine</td><td align="center"><a href="https://bop.felk.cvut.cz/sub_info/43173/">0.733</a></td><td align="center">8.973</td><td align="center">2.725</td><td align="center">111.4&nbsp;/&nbsp;367.0</td><td align="center">58</td><td align="center"><a href="configs/race6d/r50vd/race6d_r50vd_lmo_rgb_epoch58.yml">YAML</a></td><td align="center"><a href="https://github.com/Yoonwoo-Ha/RACE-6D/releases/download/lmo-epoch58/lmo_epoch58_ema.pth">Download</a></td></tr>
+<tr><td align="center">YCB-V</td><td align="center">RGB</td><td align="center"><a href="https://bop.felk.cvut.cz/sub_info/35704/">0.782</a></td><td align="center">7.936</td><td align="center">2.136</td><td align="center">126.0&nbsp;/&nbsp;468.3</td><td align="center">66</td><td align="center"><a href="configs/race6d/r50vd/race6d_r50vd_ycbv_rgb_bop.yml">YAML</a></td><td align="center"><a href="https://drive.google.com/open?id=1Ai2ZAN7hF-_JfTUwIR35ibMPcgXTGyPA">Download</a></td></tr>
+<tr><td align="center">YCB-V</td><td align="center">RGB +<br>D&nbsp;refine</td><td align="center"><a href="https://bop.felk.cvut.cz/sub_info/56634/">0.831</a></td><td align="center">8.677</td><td align="center">2.878</td><td align="center">115.2&nbsp;/&nbsp;347.5</td><td align="center">66</td><td align="center"><a href="configs/race6d/r50vd/race6d_r50vd_ycbv_rgb_bop.yml">YAML</a></td><td align="center"><a href="https://drive.google.com/open?id=1Ai2ZAN7hF-_JfTUwIR35ibMPcgXTGyPA">Download</a></td></tr>
+<tr><td align="center">YCB-V</td><td align="center">RGB-D</td><td align="center"><a href="https://bop.felk.cvut.cz/sub_info/42984/">0.836</a></td><td align="center">8.543</td><td align="center">2.336</td><td align="center">117.1&nbsp;/&nbsp;428.0</td><td align="center">77 + 6</td><td align="center"><a href="configs/race6d/r50vd/race6d_r50vd_ycbv_rgbd_ft_bop.yml">YAML</a></td><td align="center"><a href="https://drive.google.com/open?id=1CGzNoRn7g5arxQc5i7M0ywEA9y63PTGn">Download</a></td></tr>
+<tr><td align="center">T-LESS</td><td align="center">RGB</td><td align="center"><a href="https://bop.felk.cvut.cz/sub_info/36223/">0.680</a></td><td align="center">10.762</td><td align="center">4.669</td><td align="center">92.9&nbsp;/&nbsp;214.2</td><td align="center">30</td><td align="center"><a href="configs/race6d/r50vd/race6d_r50vd_tless_rgb.yml">YAML</a></td><td align="center"><a href="https://drive.google.com/open?id=1QNF0Q6DY6V5-MbIUoWgHU-TOqOmXsgCv">Download</a></td></tr>
+<tr><td align="center">T-LESS</td><td align="center">RGB +<br>D&nbsp;refine</td><td align="center"><a href="https://bop.felk.cvut.cz/sub_info/56632/">0.727</a></td><td align="center">11.508</td><td align="center">5.440</td><td align="center">86.9&nbsp;/&nbsp;183.8</td><td align="center">30</td><td align="center"><a href="configs/race6d/r50vd/race6d_r50vd_tless_rgb.yml">YAML</a></td><td align="center"><a href="https://drive.google.com/open?id=1QNF0Q6DY6V5-MbIUoWgHU-TOqOmXsgCv">Download</a></td></tr>
+<tr><td align="center">T-LESS</td><td align="center">RGB-D</td><td align="center"><a href="https://bop.felk.cvut.cz/sub_info/36203/">0.755</a></td><td align="center">10.846</td><td align="center">4.959</td><td align="center">92.2&nbsp;/&nbsp;201.7</td><td align="center">27</td><td align="center"><a href="configs/race6d/r50vd/race6d_r50vd_tless_rgbd.yml">YAML</a></td><td align="center"><a href="https://drive.google.com/open?id=1BBXt4qXtCHyCUPipGpfavu6_Xy7a7LIS">Download</a></td></tr>
+<tr><td align="center">TUD-L</td><td align="center">RGB</td><td align="center"><a href="https://bop.felk.cvut.cz/sub_info/35708/">0.802</a></td><td align="center">8.413</td><td align="center">2.151</td><td align="center">118.9&nbsp;/&nbsp;465.0</td><td align="center">34</td><td align="center"><a href="configs/race6d/r50vd/race6d_r50vd_tudl_rgb.yml">YAML</a></td><td align="center"><a href="https://drive.google.com/open?id=1i2vBKWWseL9W5-8es0RdJLlapXHeXKqq">Download</a></td></tr>
+<tr><td align="center">TUD-L</td><td align="center">RGB +<br>D&nbsp;refine</td><td align="center"><a href="https://bop.felk.cvut.cz/sub_info/56633/">0.893</a></td><td align="center">8.931</td><td align="center">2.684</td><td align="center">112.0&nbsp;/&nbsp;372.6</td><td align="center">34</td><td align="center"><a href="configs/race6d/r50vd/race6d_r50vd_tudl_rgb.yml">YAML</a></td><td align="center"><a href="https://drive.google.com/open?id=1i2vBKWWseL9W5-8es0RdJLlapXHeXKqq">Download</a></td></tr>
+<tr><td align="center">HB</td><td align="center">RGB</td><td align="center"><a href="https://bop.felk.cvut.cz/sub_info/36204/">0.682</a></td><td align="center">8.400</td><td align="center">2.132</td><td align="center">119.0&nbsp;/&nbsp;469.1</td><td align="center">40</td><td align="center"><a href="configs/race6d/r50vd/race6d_r50vd_hb_rgb.yml">YAML</a></td><td align="center"><a href="https://drive.google.com/open?id=1tdstbkLSvi8QiHSVgYqqci4i59CxHcqk">Download</a></td></tr>
+<tr><td align="center">HB</td><td align="center">RGB +<br>D&nbsp;refine</td><td align="center"><a href="https://bop.felk.cvut.cz/sub_info/56629/">0.768</a></td><td align="center">9.157</td><td align="center">2.867</td><td align="center">109.2&nbsp;/&nbsp;348.8</td><td align="center">40</td><td align="center"><a href="configs/race6d/r50vd/race6d_r50vd_hb_rgb.yml">YAML</a></td><td align="center"><a href="https://drive.google.com/open?id=1tdstbkLSvi8QiHSVgYqqci4i59CxHcqk">Download</a></td></tr>
+<tr><td align="center">IC-BIN</td><td align="center">RGB</td><td align="center"><a href="https://bop.felk.cvut.cz/sub_info/36389/">0.597</a></td><td align="center">8.386</td><td align="center">2.121</td><td align="center">119.3&nbsp;/&nbsp;471.4</td><td align="center">29</td><td align="center"><a href="configs/race6d/r50vd/race6d_r50vd_icbin_rgb.yml">YAML</a></td><td align="center"><a href="https://drive.google.com/open?id=1iOo6LbSpFtaZQVk_A63OU2LAUxEXk_yy">Download</a></td></tr>
+<tr><td align="center">IC-BIN</td><td align="center">RGB +<br>D&nbsp;refine</td><td align="center"><a href="https://bop.felk.cvut.cz/sub_info/56630/">0.656</a></td><td align="center">9.118</td><td align="center">2.835</td><td align="center">109.7&nbsp;/&nbsp;352.7</td><td align="center">29</td><td align="center"><a href="configs/race6d/r50vd/race6d_r50vd_icbin_rgb.yml">YAML</a></td><td align="center"><a href="https://drive.google.com/open?id=1iOo6LbSpFtaZQVk_A63OU2LAUxEXk_yy">Download</a></td></tr>
+<tr><td align="center">ITODD</td><td align="center">RGB<br>(gray)</td><td align="center"><a href="https://bop.felk.cvut.cz/sub_info/56675/">0.320</a></td><td align="center">13.804</td><td align="center">6.913</td><td align="center">72.4&nbsp;/&nbsp;144.7</td><td align="center">29</td><td align="center">-</td><td align="center">-</td></tr>
+<tr><td align="center">ITODD</td><td align="center">RGB +<br>D&nbsp;refine</td><td align="center"><a href="https://bop.felk.cvut.cz/sub_info/56676/">0.418</a></td><td align="center">15.213</td><td align="center">8.149</td><td align="center">65.7&nbsp;/&nbsp;122.7</td><td align="center">29</td><td align="center">-</td><td align="center">-</td></tr>
+</tbody>
+</table>
 
-**AR** uses BOP19 server scores for PyTorch. † marks local BOP19 evaluation.<br>
-Timing includes preprocessing, transfers, inference, postprocessing and the final CPU copy.
+AR links to the PyTorch BOP19 server results. RTX 3090 timings include preprocessing, transfers, inference, postprocessing and the final CPU copy.
 
 <details>
 <summary>Benchmark details</summary>
@@ -70,7 +71,7 @@ Timing includes preprocessing, transfers, inference, postprocessing and the fina
 [Depth refinement](d_refine/README.md) uses the RGB checkpoint, registered depth and evaluation meshes. Report it as RGB-D.
 See [TensorRT results](deploy/README.md#rtx-3090-measurements) for the backend comparison.
 
-ITODD uses grayscale TIFFs replicated across three channels. We ranked checkpoints using pseudo-labels on test images.
+ITODD used a custom TIFF loader with grayscale replicated across three channels. We ranked checkpoints using pseudo-labels on test images.
 
 </details>
 
@@ -90,7 +91,8 @@ Add `--trt-cache engines/` for [TensorRT FP16](deploy/README.md) or `--depth-ref
 <details>
 <summary>RGB-D inference and local BOP19 scoring</summary>
 
-YCB-V stage 2 uses RGB and depth as network inputs. Omit `--cuda-graph` for eager execution.
+The YCB-V RGB-D row uses stage 2. Stage 1 ([YAML](configs/race6d/r50vd/race6d_r50vd_ycbv_rgbd_bop.yml) · [Download](https://drive.google.com/open?id=1MKS1zD6eNq0wH8nO6DJnOhF8LuvYD5Qm)) scored 0.804 AR locally.
+Both stages use RGB and depth as network inputs. Omit `--cuda-graph` for eager execution.
 
 ```bash
 python tools/benchmark_bop.py \
