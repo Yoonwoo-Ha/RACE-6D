@@ -41,45 +41,38 @@ in the checksum list. Use `-t` for fine-tuning and a full training checkpoint fo
 
 **RTX 3090 · Core i9-12900K · 640 × 480 input · batch 1**
 
-| Dataset | Input | PyTorch AR | PyTorch (ms) | TensorRT FP16 (ms) | FPS (PyTorch / TRT) | Epochs | Config | EMA |
+| Dataset | Input | AR | PyTorch<br>ms | TRT FP16<br>ms | FPS<br>PyTorch / TRT | Epochs | Config | EMA |
 |---|---|---:|---:|---:|---:|---:|---|---|
-| LM-O | RGB | 0.683 | 8.348 | 2.142 | 119.8 / 466.8 | 58 | [YAML](configs/race6d/r50vd/race6d_r50vd_lmo_rgb_epoch58.yml) | [Download](https://github.com/Yoonwoo-Ha/RACE-6D/releases/download/lmo-epoch58/lmo_epoch58_ema.pth) |
-| LM-O | RGB + D refine | 0.733 | 8.973 | 2.725 | 111.4 / 367.0 | 58 | [YAML](configs/race6d/r50vd/race6d_r50vd_lmo_rgb_epoch58.yml) | [Download](https://github.com/Yoonwoo-Ha/RACE-6D/releases/download/lmo-epoch58/lmo_epoch58_ema.pth) |
-| YCB-V | RGB | 0.782 | 7.936 | 2.136 | 126.0 / 468.3 | 66 | [YAML](configs/race6d/r50vd/race6d_r50vd_ycbv_rgb_bop.yml) | [Download](https://drive.google.com/open?id=1Ai2ZAN7hF-_JfTUwIR35ibMPcgXTGyPA) |
-| YCB-V | RGB + D refine | 0.831 | 8.677 | 2.878 | 115.2 / 347.5 | 66 | [YAML](configs/race6d/r50vd/race6d_r50vd_ycbv_rgb_bop.yml) | [Download](https://drive.google.com/open?id=1Ai2ZAN7hF-_JfTUwIR35ibMPcgXTGyPA) |
-| YCB-V | RGB-D (stage 2) | 0.836 | 8.543 | 2.336 | 117.1 / 428.0 | 77 + 6 | [YAML](configs/race6d/r50vd/race6d_r50vd_ycbv_rgbd_ft_bop.yml) | [Download](https://drive.google.com/open?id=1CGzNoRn7g5arxQc5i7M0ywEA9y63PTGn) |
-| YCB-V | RGB-D (stage 1) | 0.804 | 8.445 | 2.384 | 118.4 / 419.5 | 77 | [YAML](configs/race6d/r50vd/race6d_r50vd_ycbv_rgbd_bop.yml) | [Download](https://drive.google.com/open?id=1MKS1zD6eNq0wH8nO6DJnOhF8LuvYD5Qm) |
-| T-LESS | RGB | 0.680 | 10.762 | 4.669 | 92.9 / 214.2 | 30 | [YAML](configs/race6d/r50vd/race6d_r50vd_tless_rgb.yml) | [Download](https://drive.google.com/open?id=1QNF0Q6DY6V5-MbIUoWgHU-TOqOmXsgCv) |
-| T-LESS | RGB + D refine | 0.727 | 11.508 | 5.440 | 86.9 / 183.8 | 30 | [YAML](configs/race6d/r50vd/race6d_r50vd_tless_rgb.yml) | [Download](https://drive.google.com/open?id=1QNF0Q6DY6V5-MbIUoWgHU-TOqOmXsgCv) |
-| T-LESS | RGB-D | 0.755 | 10.846 | 4.959 | 92.2 / 201.7 | 27 | [YAML](configs/race6d/r50vd/race6d_r50vd_tless_rgbd.yml) | [Download](https://drive.google.com/open?id=1BBXt4qXtCHyCUPipGpfavu6_Xy7a7LIS) |
-| TUD-L | RGB | 0.802 | 8.413 | 2.151 | 118.9 / 465.0 | 34 | [YAML](configs/race6d/r50vd/race6d_r50vd_tudl_rgb.yml) | [Download](https://drive.google.com/open?id=1i2vBKWWseL9W5-8es0RdJLlapXHeXKqq) |
-| TUD-L | RGB + D refine | 0.893 | 8.931 | 2.684 | 112.0 / 372.6 | 34 | [YAML](configs/race6d/r50vd/race6d_r50vd_tudl_rgb.yml) | [Download](https://drive.google.com/open?id=1i2vBKWWseL9W5-8es0RdJLlapXHeXKqq) |
-| HB | RGB | 0.682 | 8.400 | 2.132 | 119.0 / 469.1 | 40 | [YAML](configs/race6d/r50vd/race6d_r50vd_hb_rgb.yml) | [Download](https://drive.google.com/open?id=1tdstbkLSvi8QiHSVgYqqci4i59CxHcqk) |
-| HB | RGB + D refine | [0.768](https://bop.felk.cvut.cz/sub_info/56629/) | 9.157 | 2.867 | 109.2 / 348.8 | 40 | [YAML](configs/race6d/r50vd/race6d_r50vd_hb_rgb.yml) | [Download](https://drive.google.com/open?id=1tdstbkLSvi8QiHSVgYqqci4i59CxHcqk) |
-| IC-BIN | RGB | 0.597 | 8.386 | 2.121 | 119.3 / 471.4 | 29 | [YAML](configs/race6d/r50vd/race6d_r50vd_icbin_rgb.yml) | [Download](https://drive.google.com/open?id=1iOo6LbSpFtaZQVk_A63OU2LAUxEXk_yy) |
-| IC-BIN | RGB + D refine | 0.656 | 9.118 | 2.835 | 109.7 / 352.7 | 29 | [YAML](configs/race6d/r50vd/race6d_r50vd_icbin_rgb.yml) | [Download](https://drive.google.com/open?id=1iOo6LbSpFtaZQVk_A63OU2LAUxEXk_yy) |
-| ITODD | RGB (gray) | 0.320 | 13.804 | 6.913 | 72.4 / 144.7 | 29 | P-aligned | Unreleased |
-| ITODD | RGB + D refine | [0.418](https://bop.felk.cvut.cz/sub_info/56676/) | 15.213 | 8.149 | 65.7 / 122.7 | 29 | P-aligned | Unreleased |
+| LM-O | RGB | 0.683 | 8.348 | 2.142 | 119.8&nbsp;/&nbsp;466.8 | 58 | [YAML](configs/race6d/r50vd/race6d_r50vd_lmo_rgb_epoch58.yml) | [Download](https://github.com/Yoonwoo-Ha/RACE-6D/releases/download/lmo-epoch58/lmo_epoch58_ema.pth) |
+| LM-O | RGB +<br>D&nbsp;refine | 0.733<sup>†</sup> | 8.973 | 2.725 | 111.4&nbsp;/&nbsp;367.0 | 58 | [YAML](configs/race6d/r50vd/race6d_r50vd_lmo_rgb_epoch58.yml) | [Download](https://github.com/Yoonwoo-Ha/RACE-6D/releases/download/lmo-epoch58/lmo_epoch58_ema.pth) |
+| YCB-V | RGB | 0.782 | 7.936 | 2.136 | 126.0&nbsp;/&nbsp;468.3 | 66 | [YAML](configs/race6d/r50vd/race6d_r50vd_ycbv_rgb_bop.yml) | [Download](https://drive.google.com/open?id=1Ai2ZAN7hF-_JfTUwIR35ibMPcgXTGyPA) |
+| YCB-V | RGB +<br>D&nbsp;refine | 0.831 | 8.677 | 2.878 | 115.2&nbsp;/&nbsp;347.5 | 66 | [YAML](configs/race6d/r50vd/race6d_r50vd_ycbv_rgb_bop.yml) | [Download](https://drive.google.com/open?id=1Ai2ZAN7hF-_JfTUwIR35ibMPcgXTGyPA) |
+| YCB-V | RGB-D<br>Stage&nbsp;2 | 0.836 | 8.543 | 2.336 | 117.1&nbsp;/&nbsp;428.0 | 77 + 6 | [YAML](configs/race6d/r50vd/race6d_r50vd_ycbv_rgbd_ft_bop.yml) | [Download](https://drive.google.com/open?id=1CGzNoRn7g5arxQc5i7M0ywEA9y63PTGn) |
+| YCB-V | RGB-D<br>Stage&nbsp;1 | 0.804<sup>†</sup> | 8.445 | 2.384 | 118.4&nbsp;/&nbsp;419.5 | 77 | [YAML](configs/race6d/r50vd/race6d_r50vd_ycbv_rgbd_bop.yml) | [Download](https://drive.google.com/open?id=1MKS1zD6eNq0wH8nO6DJnOhF8LuvYD5Qm) |
+| T-LESS | RGB | 0.680 | 10.762 | 4.669 | 92.9&nbsp;/&nbsp;214.2 | 30 | [YAML](configs/race6d/r50vd/race6d_r50vd_tless_rgb.yml) | [Download](https://drive.google.com/open?id=1QNF0Q6DY6V5-MbIUoWgHU-TOqOmXsgCv) |
+| T-LESS | RGB +<br>D&nbsp;refine | 0.727 | 11.508 | 5.440 | 86.9&nbsp;/&nbsp;183.8 | 30 | [YAML](configs/race6d/r50vd/race6d_r50vd_tless_rgb.yml) | [Download](https://drive.google.com/open?id=1QNF0Q6DY6V5-MbIUoWgHU-TOqOmXsgCv) |
+| T-LESS | RGB-D | 0.755 | 10.846 | 4.959 | 92.2&nbsp;/&nbsp;201.7 | 27 | [YAML](configs/race6d/r50vd/race6d_r50vd_tless_rgbd.yml) | [Download](https://drive.google.com/open?id=1BBXt4qXtCHyCUPipGpfavu6_Xy7a7LIS) |
+| TUD-L | RGB | 0.802 | 8.413 | 2.151 | 118.9&nbsp;/&nbsp;465.0 | 34 | [YAML](configs/race6d/r50vd/race6d_r50vd_tudl_rgb.yml) | [Download](https://drive.google.com/open?id=1i2vBKWWseL9W5-8es0RdJLlapXHeXKqq) |
+| TUD-L | RGB +<br>D&nbsp;refine | 0.893 | 8.931 | 2.684 | 112.0&nbsp;/&nbsp;372.6 | 34 | [YAML](configs/race6d/r50vd/race6d_r50vd_tudl_rgb.yml) | [Download](https://drive.google.com/open?id=1i2vBKWWseL9W5-8es0RdJLlapXHeXKqq) |
+| HB | RGB | [0.682](https://bop.felk.cvut.cz/sub_info/36204/) | 8.400 | 2.132 | 119.0&nbsp;/&nbsp;469.1 | 40 | [YAML](configs/race6d/r50vd/race6d_r50vd_hb_rgb.yml) | [Download](https://drive.google.com/open?id=1tdstbkLSvi8QiHSVgYqqci4i59CxHcqk) |
+| HB | RGB +<br>D&nbsp;refine | [0.768](https://bop.felk.cvut.cz/sub_info/56629/) | 9.157 | 2.867 | 109.2&nbsp;/&nbsp;348.8 | 40 | [YAML](configs/race6d/r50vd/race6d_r50vd_hb_rgb.yml) | [Download](https://drive.google.com/open?id=1tdstbkLSvi8QiHSVgYqqci4i59CxHcqk) |
+| IC-BIN | RGB | 0.597 | 8.386 | 2.121 | 119.3&nbsp;/&nbsp;471.4 | 29 | [YAML](configs/race6d/r50vd/race6d_r50vd_icbin_rgb.yml) | [Download](https://drive.google.com/open?id=1iOo6LbSpFtaZQVk_A63OU2LAUxEXk_yy) |
+| IC-BIN | RGB +<br>D&nbsp;refine | 0.656 | 9.118 | 2.835 | 109.7&nbsp;/&nbsp;352.7 | 29 | [YAML](configs/race6d/r50vd/race6d_r50vd_icbin_rgb.yml) | [Download](https://drive.google.com/open?id=1iOo6LbSpFtaZQVk_A63OU2LAUxEXk_yy) |
+| ITODD | RGB<br>(gray) | [0.320](https://bop.felk.cvut.cz/sub_info/56675/) | 13.804 | 6.913 | 72.4&nbsp;/&nbsp;144.7 | 29 | P-aligned | Unreleased |
+| ITODD | RGB +<br>D&nbsp;refine | [0.418](https://bop.felk.cvut.cz/sub_info/56676/) | 15.213 | 8.149 | 65.7&nbsp;/&nbsp;122.7 | 29 | P-aligned | Unreleased |
 
-**[RGB + D refine](d_refine/README.md)** reuses the RGB checkpoint and applies registered depth at inference.
-It counts as RGB-D and requires evaluation meshes. Both latency columns include refinement for these rows.
+**AR** uses BOP19 server scores for PyTorch. † marks local BOP19 evaluation.<br>
+Timing includes preprocessing, transfers, inference, postprocessing and the final CPU copy.
 
-FPS is 1,000 divided by the unrounded mean latency in milliseconds at batch size 1.
-Mean latency per image uses the original CUDA graph for PyTorch FP32 with TF32 and the expanded graph for TensorRT.
-Both backends now use the expanded graph with `--cuda-graph`.
-On locally scored test sets, AR differed by at most **0.13 percentage points**.
-See [TensorRT setup and per-model results](deploy/README.md).
+<details>
+<summary>Benchmark details</summary>
 
-AR is from local BOP19 evaluation except for [HB](https://bop.felk.cvut.cz/sub_info/36204/) and [ITODD](https://bop.felk.cvut.cz/sub_info/56675/), which use BOP server scores.
-The [LM-O leaderboard checkpoint (epoch 58)](https://bop.felk.cvut.cz/sub_info/43172/) requires the linked inference YAML for its GELU and SiLU activations.
-The [original epoch-50 EMA](https://drive.google.com/open?id=1b-Tgju9JtF1Apj1IGzLhE98agMrFq5O3) uses the [base training YAML](configs/race6d/r50vd/race6d_r50vd_lmo_rgb.yml).
+[Depth refinement](d_refine/README.md) uses the RGB checkpoint, registered depth and evaluation meshes. Report it as RGB-D.
+See [TensorRT results](deploy/README.md#rtx-3090-measurements) for the backend comparison.
 
-**ITODD** uses the epoch-29 EMA trained on synthetic PBR data. We ranked checkpoints using pseudo-labels on the test images.
-The benchmark used a custom TIFF loader and replicated grayscale input across three channels.
+ITODD uses grayscale TIFFs replicated across three channels. We ranked checkpoints using pseudo-labels on test images.
 
-**Timing** includes preprocessing, GPU transfers, inference, postprocessing, sorting and the final CPU copy.
-It excludes image decoding, setup, synthetic warm-up, graph warm-up and CSV writing.
-Each target image runs once. CSV times are in seconds.
+</details>
 
 Use the original [BOP test split and targets](https://bop.felk.cvut.cz/datasets/). Standard inference needs
 no training data or meshes. For HB and T-LESS, add `--split test_primesense`.
@@ -124,7 +117,6 @@ python "$TOOLKIT/scripts/eval_bop19_pose.py" --renderer_type=cpp \
 
 ```text
 6fac12b051c3b6056917fafd8fce67c9272bbd59e242662ffe4e2194b8d2e841  lmo_epoch58_ema.pth
-668c57e08606dc335c7abdc50bf5f51d9272e97e572a9852dae2f5a343705258  race6d_r50vd_lmo_rgb_ema.pth
 c83bffa2e5f3a7f1e0a73def9ac0ccc28e55d959fb334e2f0e23dda9547a9ae3  race6d_r50vd_ycbv_rgb_ema.pth
 c1528c9a7d068401d05a4434befd41545edcc838fcb295b473275c4713eea1a5  race6d_r50vd_ycbv_rgbd_ema.pth
 adf07ecfb2323b520321f912ff3a40be77de2be578e71f5173c103bb0e825bbd  race6d_r50vd_ycbv_rgbd_ft_ema.pth
