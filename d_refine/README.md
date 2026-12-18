@@ -74,10 +74,10 @@ Override defaults at construction, for example
 
 ## RTX 3090 results
 
-Paired runs on BOP19 test images with the released RGB checkpoints, batch 1, CUDA Graphs,
+Paired runs on BOP19 test images with RGB checkpoints, batch 1, CUDA Graphs,
 FP32 with TF32. Times include preprocessing, depth transfer and scaling when enabled,
 postprocessing and the final CPU copy. Mesh sampling and image decoding are excluded.
-AR is from local BOP19 evaluation except for HB, where the links point to BOP server scores.
+AR is from local BOP19 evaluation except for HB and ITODD, where the links point to BOP server scores.
 
 | Dataset | RGB AR | Refined AR | RGB (ms) | Refined (ms) |
 |---|---:|---:|---:|---:|
@@ -87,5 +87,7 @@ AR is from local BOP19 evaluation except for HB, where the links point to BOP se
 | TUD-L | 0.802 | 0.893 | 8.415 | 8.931 |
 | IC-BIN | 0.597 | 0.656 | 8.379 | 9.118 |
 | HB | [0.682](https://bop.felk.cvut.cz/sub_info/36204/) | [0.768](https://bop.felk.cvut.cz/sub_info/56629/) | 8.397 | 9.157 |
+| ITODD | [0.320](https://bop.felk.cvut.cz/sub_info/56675/) | [0.418](https://bop.felk.cvut.cz/sub_info/56676/) | 13.804 | 15.213 |
 
+See the [ITODD checkpoint and evaluation notes](../README.md#bop19-inference-benchmark).
 LM-O uses the same epoch-58 EMA for both runs. See [TensorRT FP16 results](../deploy/README.md#rtx-3090-measurements).
